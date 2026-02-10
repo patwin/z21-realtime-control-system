@@ -1,0 +1,61 @@
+networks:
+  z21-network:
+    driver: bridge
+
+volumes:
+  influx-data:
+
+services:
+  kafka:
+    image: apache/kafka:latest
+    container_name: kafka
+    hostname: kafka
+    networks: [z21-network]
+    environment:
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_BROKER_ID: 1
+      KAFKA_PROCESS_ROLES: broker, controller
+      KAFKA_NODE_ID: 1
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_LISTENERS: PLAINTEXT://kafka:29092,CONTROLLER://kafka:29093,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LOG_DIRS: /tmp/kraft_logs
+      KAFKA_OFFSET_TOPIC_REPLICATION_FACTOR: 1
+      CLUSTER_ID: HweOF1_zQtiy85f3X03EUQ
+
+    ports:
+      - 9092:9092
+
+  influxdb:
+    image: influxdb:3-core
+    container_name: influxdb
+    user: root
+    networks: [z21-network]
+    command:
+      - influxdb3
+      - serve
+      - --node-id=node0
+      - --object-store=file
+      - --data-dir=/var/lib/influxdb3/data
+      - --plugin-dir=/var/lib/influxdb3/plugins
+      - --http-bind=0.0.0.0:8181
+    volumes:
+      - influx-data:/var/lib/influxdb3/data
+    ports:
+      - 8181:8181
+
+  explorer:
+    image: influxdata/influxdb3-ui:1.6.2
+    container_name: influxdb3-explorer
+    networks: [z21-network]
+    ports:
+      - "8888:80"
+    volumes:
+      - ./db:/db:rw
+    restart: unless-stopped
