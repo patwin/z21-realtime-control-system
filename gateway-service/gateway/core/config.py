@@ -1,0 +1,16 @@
+import os
+
+Z21_IP = os.getenv('Z21_IP', "192.168.0.111")
+Z21_PORT = int(os.getenv('Z21_PORT', "21105"))
+LOCAL_UDP_PORT = 16989
+
+
+KAFKA_BOOTSTRAP = os.getenv('KAFKA_BOOTSTRAP', "127.0.0.1:9092")
+KAFKA_TELEMETRY_TOPIC = os.getenv('KAFKA_TELEMETRY_TOPIC', "z21.telemetry")
+KAFKA_STATUS_TOPIC = os.getenv('KAFKA_STATUS_TOPIC', "z21.status")
+KAFKA_COMMAND_TOPIC = os.getenv('KAFKA_COMMAND_TOPIC', "z21.command")
+KAFKA_FUNCTION_TOPIC = os.getenv('KAFKA_FUNCTION_TOPIC', "z21.function")
+
+
+POLL_INTERVAL = float(os.getenv('POLL_INTERVAL', "1"))
+LOCO_ADDRESSES = [3]
