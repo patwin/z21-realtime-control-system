@@ -6,6 +6,7 @@ import sys
 
 from gateway.core.config import *
 from gateway.services.railcom_poller import start_railcom_polling
+from gateway.services.udp_listener import start_udp_listener
 
 
 logging.basicConfig(
@@ -29,6 +30,7 @@ async def main():
 
     try:
         await asyncio.gather(
+            start_udp_listener(sock),
             start_railcom_polling(sock),
         )
     except asyncio.CancelledError:

@@ -2,6 +2,26 @@ import struct
 import time
 
 
+def lan_set_broadcastflags() -> bytes:
+    """
+    Erstellt das UDP-Paket für LAN-SET-BROADCASTFLAGS (Z21-Protokoll).
+
+    Struktur des Pakets (Little Endian):
+        - DataLen (2 Bytes): 0x0008 (Gesamtlänge des Pakets)
+        - Header (2 Bytes): 0x0050 (Befehlserkennung)
+        - Data (4 Bytes): 0x00010000 (Broadcast für LAN_X_LOCO_INFO)
+
+    :return: Das fertig formartierte Byte-Paket für die Z21
+    """
+
+    return struct.pack(
+        "<HHI",
+        0x0008,
+        0x0050,
+        0x00010000
+    )
+
+
 def lan_railcom_getdata(loco_address: int) -> bytes:
     """
     Erstellt das LAN_RAILCOM_GETDATA Paket zur Anforderung von RailCom-Daten.
@@ -30,32 +50,32 @@ def lan_railcom_getdata(loco_address: int) -> bytes:
 
 def railcom_datachanged(data:bytes) -> dict | None:
     """
-        Dekodiert die LAN_RAILCOM_DATACHANGED Antwort der Z21.
+    Dekodiert die LAN_RAILCOM_DATACHANGED Antwort der Z21.
 
-        Struktur der RailCom-Daten (Byte Offset):
-            0-1:    Datenlänge 0x11 0x00 (uint16, Little Endian)
-            2-3:    Header = 0x88 0x00 (uint16)
-            4-5:    Lokadresse (uint16)
-            6-9:    ReceiverCounter - Empfangszähler in Z21 (uint32)
-            10-11:  ErrorCounter - Empfangsfehlerzähler in Z21 (uint16)
-            12:     reserviert (uint8)
-            13:     Options - Flags/Optionen (uint8)
-            14:     Geschwindigkeit (uint8)
-            15:     QoS - Quality-of-Service (uint8)
+    Struktur der RailCom-Daten (Byte Offset):
+        0-1:    Datenlänge 0x11 0x00 (uint16, Little Endian)
+        2-3:    Header = 0x88 0x00 (uint16)
+        4-5:    Lokadresse (uint16)
+        6-9:    ReceiverCounter - Empfangszähler in Z21 (uint32)
+        10-11:  ErrorCounter - Empfangsfehlerzähler in Z21 (uint16)
+        12:     reserviert (uint8)
+        13:     Options - Flags/Optionen (uint8)
+        14:     Geschwindigkeit (uint8)
+        15:     QoS - Quality-of-Service (uint8)
 
-        :param data:    Antwortdatenpaket (bytes), wie von der Z21 empfangen
-        :return:        dict mit dekodierten RailCom-Daten oder None bei ungültigen Paket:
-            {
-                "LocoAddress"        :  Lokadresse (int),
-                "ReceiveCounter"     :  Zähler empfangener RailCom-Pakete (int),
-                "ErrorCounter"       :  Zähler fehlerhafter Pakete (int),
-                "Options"            :  Options/Flags (int),
-                "Speed"              :  Geschwindigkeit (int),
-                "QoS"                :  Datenqualität (int),
-                "Raw"                :  Rohdaten als Hex-String (str),
-                "Timestamp_Recorded" :  Zeitstempel der Erfassung des Pakets (für die End-to-End-Latenzmessung
-            }
-        """
+    :param data:    Antwortdatenpaket (bytes), wie von der Z21 empfangen
+    :return:        dict mit dekodierten RailCom-Daten oder None bei ungültigen Paket:
+        {
+            "LocoAddress"        :  Lokadresse (int),
+            "ReceiveCounter"     :  Zähler empfangener RailCom-Pakete (int),
+            "ErrorCounter"       :  Zähler fehlerhafter Pakete (int),
+            "Options"            :  Options/Flags (int),
+            "Speed"              :  Geschwindigkeit (int),
+            "QoS"                :  Datenqualität (int),
+            "Raw"                :  Rohdaten als Hex-String (str),
+            "Timestamp_Recorded" :  Zeitstempel der Erfassung des Pakets (für die End-to-End-Latenzmessung
+        }
+    """
 
     if len(data) < 0x11:
         print("Antwort zu kurz!")
@@ -80,4 +100,98 @@ def railcom_datachanged(data:bytes) -> dict | None:
         "Speed": speed,
         "QoS": qos,
         "Timestamp_Recorded": time.time_ns()
+    }
+
+
+def lan_x_loco_info(data: bytes) -> dict | None:
+    """
+    Dekodiert die LAN_X_LOCO_INFO Antwort der Z21.
+    Diese Meldung enthält detaillierte Informationen über Fahrstufen, Fahrtrichtung und
+    Funktionszustände einer Lokomotive.
+
+    Struktur der Daten (Byte Offset):
+        0-1:    Datenlänge (uint16, Little Endian)
+        2-3:    Header = 0x40 0x00 (uint16)
+        4:      X-Header = 0xEF
+        5:      DB0: Adr_MSB (oberste 2 Bits ignorieren)
+        6:      DB1: Adr_LSB
+        7:      DB2: 000MBKKK (M=MM-Kennung, B=Besetzt, KKK=Fahrstufen-Modus)
+        8:      DB3: RVVVVVVV (R=Richtung, V=Geschwindigkeit/Fahrstufe)
+        9:      DB4: 0DSLFGHJ (Status F0, F4, F3, F2, F1 und Doppeltraktion)
+        10:     DB5: Status F5-F12
+        11:     DB6: Status F13-F20
+        12:     DB7: Status F21-F28
+        13:     DB8: Status F29-F31
+
+    :param data: Antwortdatenpaket der Z21 (bytes)
+    :return: dict mit dekodierten Lok-Informationen oder None bei zu kurzem Paket
+    """
+
+    if len(data) < 8:
+        return None
+
+    db = data[5:]
+
+    addr_msb = db[0]
+    addr_lsb = db[1]
+    loco_addr = ((addr_msb & 0x3F) << 8 | addr_lsb)
+
+    mode_map = {0: 14, 2: 28, 4: 128}
+    mode = mode_map.get(db[2] & 0x07, None)
+
+    functions = {}
+    functions.update(decode_function_block(db[4], 1))
+    functions.update(decode_function_block(db[5], 5))
+    functions.update(decode_function_block(db[6], 13))
+    functions.update(decode_function_block(db[7], 21))
+
+    if (len(db) >= 9):
+        functions.update({
+            f"F{29 + i}": bool(db[8] & (i << i))
+            for i in range(3)
+        })
+
+    return {
+        "Type": "LAN_X_LOCO_INFO",
+        "LocoAddress": loco_addr,
+        "Direction": "forward" if db[3] & 0x80 else "backward",
+        "Step": db[3] & 0x7F,
+        "Mode": mode,
+        "Busy": bool(db[2] & 0x08),
+        "Light": bool(db[4] & 0x10),
+        "Functions": functions,
+        "Timestamp_Recorded": time.time_ns(),
+    }
+
+
+def decode_function_block(byte, start_fn):
+    """
+    Hilfsfunktion zum Mapping eines Bytes auf 8 durchnummerierte Funktionen
+    """
+    return {
+        f"F{start_fn + i}": bool(byte & (1 << i))
+        for i in range (8)
+    }
+
+
+def decode_package(data: bytes) -> dict | None:
+    """
+    Dekodiert ein Datenpaket basierend auf einem Header-Byte.
+
+    :param data:    Das empfangene Byte-Paket
+    :return:        dict mit dekodierten Paket, unbekanntes Paket oder None bei ungültigen Paket:
+    """
+    if len(data) < 4:
+        return None
+
+    header, = struct.unpack_from("<H", data, 2)
+
+    if header == 0x88:
+        return railcom_datachanged(data)
+    elif header == 0x40:
+        return lan_x_loco_info(data)
+
+    return {
+        "Type": "unknown",
+        "Raw": data.hex(),
     }
