@@ -164,6 +164,67 @@ def lan_x_loco_info(data: bytes) -> dict | None:
     }
 
 
+def lan_x_set_loco_drive(loco_address: int, gear: int, direction: str, mode: int = 128, emergency_stop: bool = False) -> bytes:
+    """
+    Erstellt das UDP-Paket für 4.2 LAN_X_SET_LOCO_DRIVE
+
+    :param loco_address     Adresse der Lok
+    :param gear:            Fahrstufe (0 = Stop)
+                                Bei 128 Stufen: 1..126
+                                Bei 14/28 Stufen: 1..14 bzw 1..28
+    :param direction:       "forward" oder "backward"
+    :param mode:            128 (Default)
+    :param emergency_stop:  False (Default). Wenn True, wird die Lok SOFORT gestoppt (E-Stop)
+
+    :return: Das fertig formartierte Byte-Paket für die Z21
+    """
+
+    if mode == 14: db0 = 0x10
+    elif mode == 28: db0 = 0x12
+    else: db0 = 0x13
+
+    addr_msb = (loco_address >> 8) & 0xFF
+    addr_lsb = (loco_address & 0xFF)
+
+    if loco_address >= 128: addr_msb |= 0xC0
+
+    r_bit = 0x80 if direction == "forward" else 0x00
+
+    if emergency_stop: v_bits = 0x01
+    elif gear == 0: v_bits = 0x00
+    else:
+        if mode == 128:
+            v_bits = (gear + 1) & 0x7F
+
+            if v_bits < 2:
+                v_bits = 2
+        else:
+            v_bits = gear & 0x7F
+
+    db3 = r_bit | v_bits
+
+    payload_bytes = [
+        0xE4,
+        db0,
+        addr_msb,
+        addr_lsb,
+        db3
+    ]
+    xor_byte = 0
+
+    for byte in payload_bytes:
+        xor_byte ^= byte
+
+    return struct.pack(
+        "<HHBBBBBB",
+        0x000A, 0x0040,
+        0xE4,
+        db0, addr_msb, addr_lsb, db3, xor_byte
+    )
+
+
+
+
 def decode_function_block(byte, start_fn):
     """
     Hilfsfunktion zum Mapping eines Bytes auf 8 durchnummerierte Funktionen
