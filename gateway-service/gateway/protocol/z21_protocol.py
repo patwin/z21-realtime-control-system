@@ -223,6 +223,47 @@ def lan_x_set_loco_drive(loco_address: int, gear: int, direction: str, mode: int
     )
 
 
+def lan_x_set_loco_function(loco_address: int, function_index: int, switch_type: str) -> bytes:
+    """
+    Erstellt das UDP-Paket für 4.3.1 LAN_X_SET_LOCO_FUNCTION
+
+    :param loco_address:    Adresse der Lok (z.B. 3)
+    :param function_index:  0=Licht (F0), 1=F! etc.
+    :param switch_type:     "off", "on", "toggle"
+
+    :return: Das fertig formartierte Byte-Paket für die Z21
+    """
+
+    db0 = 0xF8
+
+    addr_msb = (loco_address >> 8) & 0xFF
+    addr_lsb = (loco_address & 0xFF)
+
+    if loco_address >= 128: addr_msb |= 0xC0
+
+    type_map = {"off": 0, "on": 1, "toggle": 2}
+    tt = type_map.get(switch_type, 2)
+
+    db3 = (tt << 6) | (function_index & 0x3F)
+
+    payload_bytes = [
+        0xE4,
+        db0,
+        addr_msb,
+        addr_lsb,
+        db3
+    ]
+
+    xor_byte = 0
+    for byte in payload_bytes:
+        xor_byte ^= byte
+
+    return struct.pack(
+        "<HHBBBBBB",
+        0x000A, 0x0040,
+        0xE4,
+        db0, addr_msb, addr_lsb, db3, xor_byte
+    )
 
 
 def decode_function_block(byte, start_fn):
