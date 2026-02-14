@@ -8,7 +8,7 @@ from gateway.core.config import *
 from gateway.services.railcom_poller import start_railcom_polling
 from gateway.services.udp_listener import start_udp_listener
 from gateway.services.kafka_producer import Z21Producer, kafka_maintenance_task
-
+from gateway.services.kafka_consumer import Z21Consumer, handle_control_message, handle_function_message
 
 logging.basicConfig(
     level=logging.INFO,
@@ -31,12 +31,26 @@ async def main():
 
     producer = Z21Producer()
 
+    control_consumer = Z21Consumer(
+        topic = KAFKA_COMMAND_TOPIC,
+        group_id = "gateway_control_group",
+        callback = handle_control_message,
+    )
+
+    function_consumer = Z21Consumer(
+        topic = KAFKA_FUNCTION_TOPIC,
+        group_id = "gateway_function_group",
+        callback = handle_function_message,
+    )
+
 
     try:
         await asyncio.gather(
             start_udp_listener(sock, producer),
             start_railcom_polling(sock),
-            kafka_maintenance_task(producer)
+            kafka_maintenance_task(producer),
+            control_consumer.start_consumer(sock),
+            function_consumer.start_consumer(sock),
         )
     except asyncio.CancelledError:
         logger.info(f"Z21-Gateway wird beendet...")
