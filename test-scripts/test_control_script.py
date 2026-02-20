@@ -1,6 +1,5 @@
 import socket
 import time
-import binascii
 
 from gateway.core.config import *
 from gateway.protocol.z21_protocol import lan_x_set_loco_drive, lan_x_set_loco_function
@@ -70,7 +69,7 @@ def main():
         print(f"Bytes: {packet}")
         sock.sendto(packet, (Z21_IP, Z21_PORT))
 
-        print(f"Schalte Licht an...")
+        print(f"Schalte Licht aus...")
         time.sleep(5)
 
 
