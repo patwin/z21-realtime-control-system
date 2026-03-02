@@ -164,12 +164,12 @@ def lan_x_loco_info(data: bytes) -> dict | None:
     }
 
 
-def lan_x_set_loco_drive(loco_address: int, gear: int, direction: str, mode: int = 128, emergency_stop: bool = False) -> bytes:
+def lan_x_set_loco_drive(loco_address: int, step: int, direction: str, mode: int = 128, emergency_stop: bool = False) -> bytes:
     """
     Erstellt das UDP-Paket für 4.2 LAN_X_SET_LOCO_DRIVE
 
     :param loco_address     Adresse der Lok
-    :param gear:            Fahrstufe (0 = Stop)
+    :param step:            Fahrstufe (0 = Stop)
                                 Bei 128 Stufen: 1..126
                                 Bei 14/28 Stufen: 1..14 bzw 1..28
     :param direction:       "forward" oder "backward"
@@ -191,15 +191,15 @@ def lan_x_set_loco_drive(loco_address: int, gear: int, direction: str, mode: int
     r_bit = 0x80 if direction == "forward" else 0x00
 
     if emergency_stop: v_bits = 0x01
-    elif gear == 0: v_bits = 0x00
+    elif step == 0: v_bits = 0x00
     else:
         if mode == 128:
-            v_bits = (gear + 1) & 0x7F
+            v_bits = (step + 1) & 0x7F
 
             if v_bits < 2:
                 v_bits = 2
         else:
-            v_bits = gear & 0x7F
+            v_bits = step & 0x7F
 
     db3 = r_bit | v_bits
 

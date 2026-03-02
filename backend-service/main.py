@@ -12,6 +12,7 @@ from backend.core.config import KAFKA_TELEMETRY_TOPIC, KAFKA_STATUS_TOPIC
 from backend.router.websocket_endpoints import router as ws_router
 from backend.services.connection_manager import manager_telemetry, manager_control
 from backend.services.consumer_service import BackendConsumer
+from backend.services.producer_service import init_producer
 
 
 logging.basicConfig(
@@ -28,6 +29,8 @@ logger.info("Backend-Service gestartet")
 @asynccontextmanager
 async def lifespan(FastAPI):
     logger.info("LIFESPAN: Initialisiere Ressourcen...")
+
+    init_producer()
 
     telemetry_consumer = BackendConsumer(
         topic=KAFKA_TELEMETRY_TOPIC,

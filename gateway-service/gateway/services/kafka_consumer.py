@@ -75,7 +75,7 @@ def handle_control_message(data: dict) -> bytes | None:
     try:
         return lan_x_set_loco_drive(
             loco_address = int(data["loco_address"]),
-            gear = int(data["gear"]),
+            step = int(data["step"]),
             direction = str(data["direction"]),
             emergency_stop = bool(data["emergency_stop"]),
         )
