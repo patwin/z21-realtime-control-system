@@ -24,4 +24,6 @@ export class ControlPanel {
       QoS: 0
     } as any
   });
+
+  locoState = toSignal(this.ws.locoInfo$);
 }
