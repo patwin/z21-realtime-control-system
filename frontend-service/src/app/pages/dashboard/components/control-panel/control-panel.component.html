@@ -1,4 +1,29 @@
 <div>
-  {{ telemetryState()?.Speed }}
-  {{ locoState()?.Step }}
+  <span>{{ telemetryState()?.Speed }}</span>
+  <span> km/h</span>
+</div>
+
+<div>
+  Fahrstufe:
+  <span>
+    {{ locoState()?.Step}}
+  </span>
+</div>
+
+<div>
+  <p-select-button
+    [ngModel]="currentDirection()"
+    [options]="directionOptions">
+
+  </p-select-button>
+</div>
+
+<div>
+  <p-slider
+    [ngModel]="locoState().Step"
+    [min]="0"
+    [max]="127"
+    >
+
+  </p-slider>
 </div>

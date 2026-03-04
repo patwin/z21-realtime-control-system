@@ -1,10 +1,11 @@
 import { Component, signal } from '@angular/core';
+import {DashboardComponent} from './pages/dashboard/dashboard.component';
 
-import {ControlPanelComponent} from './pages/dashboard/components/control-panel/control-panel.component';
+
 
 @Component({
   selector: 'app-root',
-  imports: [ControlPanelComponent],
+  imports: [DashboardComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
