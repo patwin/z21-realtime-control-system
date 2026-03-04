@@ -6,14 +6,15 @@
 <div>
   Fahrstufe:
   <span>
-    {{ locoState()?.Step}}
+    {{ locoState().Step}}
   </span>
 </div>
 
 <div>
   <p-select-button
     [ngModel]="currentDirection()"
-    [options]="directionOptions">
+    [options]="directionOptions"
+    (onChange)="onDirectionChange($event)">
 
   </p-select-button>
 </div>
@@ -21,8 +22,10 @@
 <div>
   <p-slider
     [ngModel]="locoState().Step"
+    (ngModelChange)="onSlide($event)"
+    (onSlideEnd)="onSlideEnd($event)"
     [min]="0"
-    [max]="127"
+    [max]="126"
     >
 
   </p-slider>

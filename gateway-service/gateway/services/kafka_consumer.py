@@ -74,10 +74,10 @@ def handle_control_message(data: dict) -> bytes | None:
 
     try:
         return lan_x_set_loco_drive(
-            loco_address = int(data["loco_address"]),
-            step = int(data["step"]),
-            direction = str(data["direction"]),
-            emergency_stop = bool(data["emergency_stop"]),
+            loco_address = int(data["LocoAddress"]),
+            step = int(data["Step"]),
+            direction = str(data["Direction"]),
+            emergency_stop = bool(data["EmergencyStop"]),
         )
     except Exception as e:
         logger.error(f"Fehler beim entpacken aus Topic z21.controls: {e}")
@@ -94,9 +94,9 @@ def handle_function_message(data: dict) -> bytes | None:
 
     try:
         return lan_x_set_loco_function(
-            loco_address = int(data["loco_address"]),
-            function_index = int(data["function_index"]),
-            switch_type = str(data["switch_type"]),
+            loco_address = int(data["LocoAddress"]),
+            function_index = int(data["FunctionIndex"]),
+            switch_type = str(data["SwitchType"]),
         )
     except Exception as e:
         logger.error(f"Fehler beim entpacken aus Topic z21.functions: {e}")

@@ -21,3 +21,21 @@ export interface TelemetryData {
   QoS: number;
   Timestamp_Recorded: number;
 }
+
+export interface LocoFunctionPayload {
+  LocoAddress: number;
+  FunctionIndex?: number;
+  SwitchType: "on" | "off" | "toggle";
+}
+
+export interface LocoCommandPayload {
+  LocoAddress: number;
+  Step: number;
+  Direction: "forward" | "backward";
+  EmergencyStop: boolean;
+}
+
+export interface WebSocketMessage {
+  Type: "LAN_X_SET_LOCO_FUNCTION" | "LAN_X_SET_LOCO_DRIVE";
+  Payload: LocoCommandPayload | LocoFunctionPayload;
+}

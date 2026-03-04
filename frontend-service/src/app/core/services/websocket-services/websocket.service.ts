@@ -13,6 +13,10 @@ export abstract class WebsocketService<T> {
   public readonly data$: Observable<T> = this._dataSubject$.asObservable();
 
 
+  public getSocket(): WebSocket | null {
+    return this.socket;
+  }
+
   protected connect(): void {
     console.log("Verbinde WebSocket für ${this.url}...");
     this.socket = new WebSocket(this.url);

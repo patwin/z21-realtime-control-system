@@ -139,13 +139,23 @@ def lan_x_loco_info(data: bytes) -> dict | None:
     mode_map = {0: 14, 2: 28, 4: 128}
     mode = mode_map.get(db[2] & 0x07, None)
 
+    raw_step = db[3] & 0x7F
+
+    if mode == 128:
+        if raw_step <= 1:
+            step = 0
+        else:
+            step = raw_step - 1
+    else:
+        step = raw_step
+
     functions = {}
     functions.update(decode_function_block(db[4], 1))
     functions.update(decode_function_block(db[5], 5))
     functions.update(decode_function_block(db[6], 13))
     functions.update(decode_function_block(db[7], 21))
 
-    if (len(db) >= 9):
+    if len(db) >= 9:
         functions.update({
             f"F{29 + i}": bool(db[8] & (i << i))
             for i in range(3)
@@ -155,7 +165,7 @@ def lan_x_loco_info(data: bytes) -> dict | None:
         "Type": "LAN_X_LOCO_INFO",
         "LocoAddress": loco_addr,
         "Direction": "forward" if db[3] & 0x80 else "backward",
-        "Step": db[3] & 0x7F,
+        "Step": step,
         "Mode": mode,
         "Busy": bool(db[2] & 0x08),
         "Light": bool(db[4] & 0x10),
@@ -194,7 +204,7 @@ def lan_x_set_loco_drive(loco_address: int, step: int, direction: str, mode: int
     elif step == 0: v_bits = 0x00
     else:
         if mode == 128:
-            v_bits = (step + 1) & 0x7F
+            v_bits = step + 1
 
             if v_bits < 2:
                 v_bits = 2

@@ -1,13 +1,14 @@
-import {Component, inject, signal, computed} from '@angular/core';
-import {toSignal} from '@angular/core/rxjs-interop';
+import {Component, inject, signal, computed, DestroyRef} from '@angular/core';
+import {Subject, throttleTime} from 'rxjs';
+import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 
-import {SelectButtonModule} from 'primeng/selectbutton';
-import {SliderModule} from 'primeng/slider';
-import {FormsModule} from '@angular/forms';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { SliderModule } from 'primeng/slider';
+import { FormsModule } from '@angular/forms';
 
-import {TelemetryWebsocketService} from '../../../../core/services/websocket-services/telemetry-websocket.service';
-import {ControlWebsocketService} from '../../../../core/services/websocket-services/control-websocket.service';
-import {LocoInfo} from '../../../../data/models/loco.model';
+import { TelemetryWebsocketService } from '../../../../core/services/websocket-services/telemetry-websocket.service';
+import { ControlWebsocketService } from '../../../../core/services/websocket-services/control-websocket.service';
+import { LocoInfo } from '../../../../data/models/loco.model';
 
 
 
@@ -21,8 +22,15 @@ import {LocoInfo} from '../../../../data/models/loco.model';
   styleUrl: './control-panel.component.css',
 })
 export class ControlPanelComponent {
-  private wsTelemetry = inject(TelemetryWebsocketService)
-  private wsControl = inject(ControlWebsocketService)
+  private wsTelemetry = inject(TelemetryWebsocketService);
+  private wsControl = inject(ControlWebsocketService);
+  private destroyRef = inject(DestroyRef);
+
+  private step$ = new Subject<number>();
+
+  // Flag zum verhindern des Springen des Sliders
+  isDragging = false;
+
 
   telemetryState = toSignal(this.wsTelemetry.data$, {
     initialValue: {
@@ -37,9 +45,9 @@ export class ControlPanelComponent {
   });
 
   locoState = signal<LocoInfo>({
-    Type: 'LAN_X_LOCO_INFO',
+    Type: "LAN_X_LOCO_INFO",
     LocoAddress: 3,
-    Direction: 'forward',
+    Direction: "forward",
     Step: 0,
     Light: false,
     Functions: {},
@@ -55,13 +63,27 @@ export class ControlPanelComponent {
 
 
   constructor() {
-    this.wsControl.data$.subscribe((data) => {
-      console.log("Control-Panel hat Daten empfangen: ", data);
-      this.locoState.set(data);
-    });
+    this.wsControl.data$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data) => {
+        console.log("Control-Panel hat Daten empfangen: ", data);
+
+        if (this.isDragging) {
+          data.Step = this.locoState().Step;
+        }
+        this.locoState.set(data);
+      });
+
+    // Throttle für Slider-Bewegung
+    this.step$.pipe(
+      throttleTime(100, undefined, { leading: true, trailing: true }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(speed => {
+      this.sendControlCommand(speed, this.locoState().Direction);
+    })
   }
 
-
+  // Berechnet die Anzeige für den Richtungs-Button
   currentDirection = computed(() => {
     const step = this.locoState().Step;
     const direction = this.locoState().Direction;
@@ -71,5 +93,58 @@ export class ControlPanelComponent {
 
     return direction;
   });
+
+
+  // SLIDER EVENTS //
+  onSlide(newStep: number) {
+    this.isDragging = true;
+    this.locoState.update(data => ({...data, Step: newStep}));
+
+    this.step$.next(newStep);
+  }
+
+  onSlideEnd(event: any) {
+    this.sendControlCommand(event.value, this.locoState().Direction);
+
+    this.isDragging = false;
+  }
+
+  // RICHTUNGSSTEUERUNG //
+  onDirectionChange(event: any) {
+    const value = event.value;
+    if (!value) return;
+
+    if (value === "stop") {
+      this.stop();
+    } else {
+      this.setDirection(value);
+    }
+  }
+
+  private stop() {
+    this.locoState.update(step => ({
+      ...step, Step: 0
+    }));
+
+    this.sendControlCommand(0, this.locoState().Direction);
+  }
+
+  private setDirection(direction: "forward" | "backward") {
+    this.locoState.update(data => ({...data, Direction: direction}));
+    this.sendControlCommand(this.locoState().Step, direction);
+  }
+
+  // KOMMUNIKATION //
+  private sendControlCommand(step: number, direction: any) {
+    this.wsControl.sendCommand({
+      Type: "LAN_X_SET_LOCO_DRIVE",
+      Payload: {
+        LocoAddress: this.locoState()?.LocoAddress,
+        Step: step,
+        Direction: direction,
+        EmergencyStop: false,
+      }
+    });
+  }
 
 }
