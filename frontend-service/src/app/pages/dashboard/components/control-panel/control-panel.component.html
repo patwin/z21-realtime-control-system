@@ -1,32 +1,48 @@
-<div>
-  <span>{{ telemetryState()?.Speed }}</span>
-  <span> km/h</span>
-</div>
+<div class="flex flex-col h-full gap-3">
+  <div class="flex-none flex flex-col bg-zinc-100 border-b-zinc-300 roundex-xl overflow-hidden">
+    <div class="pt-6 pb-4 text-center border-b border-b-zinc-200">
+      <div class="inline-block relative">
+        <span class="font-bold text-sky-900 text-7xl tracking-tighter">
+          {{ telemetryState()?.Speed }}
+        </span>
+        <span class="text-xl text-gray-500 ml-2 font-medium">
+          km/h
+        </span>
+      </div>
 
-<div>
-  Fahrstufe:
-  <span>
-    {{ locoState().Step}}
-  </span>
-</div>
+      <div class="mt-1 text-xs font-mono text-gray-500 uppercase tracking-widest">
+        Fahrstufe:
+        <span class="text-gray-600 font-bold">
+          {{ locoState().Step }}
+        </span> / 126
+      </div>
+    </div>
 
-<div>
-  <p-select-button
-    [ngModel]="currentDirection()"
-    [options]="directionOptions"
-    (onChange)="onDirectionChange($event)">
+    <div class="p-6 flex flex-col gap-6">
+      <div class="flex justify-center w-full">
+        <p-select-button
+          [ngModel]="currentDirection()"
+          [options]="directionOptions"
+          (onChange)="onDirectionChange($event)"
+          unselectable
+          fluid>
+        </p-select-button>
+      </div>
 
-  </p-select-button>
-</div>
+      <div>
+        <p-slider
+          [ngModel]="locoState().Step"
+          (ngModelChange)="onSlide($event)"
+          (onSlideEnd)="onSlideEnd($event)"
+          [min]="0"
+          [max]="126">
+        </p-slider>
 
-<div>
-  <p-slider
-    [ngModel]="locoState().Step"
-    (ngModelChange)="onSlide($event)"
-    (onSlideEnd)="onSlideEnd($event)"
-    [min]="0"
-    [max]="126"
-    >
-
-  </p-slider>
+        <div class="flex justify-between text-xs font-bold text-gray-500 mt-3 uppercase tracking-widest">
+          <span>Stillstand</span>
+          <span>Vollgas</span>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
