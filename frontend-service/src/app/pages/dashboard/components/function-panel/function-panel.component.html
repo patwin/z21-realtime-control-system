@@ -1,0 +1,13 @@
+<p-toggle-button
+  onLabel="LICHT AN"
+  offLabel="LICHT AUS"
+  [ngModel]=locoState().Light>
+</p-toggle-button>
+
+@for (key of functionKeys(); track key) {
+  <p-toggle-button
+    onLabel="{{key}}"
+    offLabel="{{key}}"
+  [ngModel]=locoState().Functions[key]>
+  </p-toggle-button>
+}
