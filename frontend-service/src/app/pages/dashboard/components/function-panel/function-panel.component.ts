@@ -4,12 +4,14 @@ import { FormsModule } from '@angular/forms';
 
 import { LocoInfo} from '../../../../data/models/loco.model';
 import { ControlWebsocketService } from '../../../../core/services/websocket-services/control-websocket.service';
+import {ButtonModule} from 'primeng/button';
 
 @Component({
   selector: 'app-function-panel',
   imports: [
     ToggleButtonModule,
-    FormsModule
+    FormsModule,
+    ButtonModule
   ],
   templateUrl: './function-panel.component.html',
   styleUrl: './function-panel.component.css',
@@ -35,12 +37,36 @@ export class FunctionPanelComponent {
     Busy: false,
   });
 
+  isHonkFunction(key: string): boolean {
+    const honkKeys = ["F2", "F3", "F4"];
+
+    return honkKeys.includes(key);
+  }
+
+
   functionKeys = computed(() => Object.keys(this.locoState().Functions).slice(0,10));
 
   constructor() {
     this.wsControl.data$.subscribe((data) => {
       this.locoState.set(data);
     })
+  }
+
+  toggleLight(isActive: boolean) {
+    this.sendFunction("F0", isActive);
+  }
+
+  sendFunction(key: string, isActive: boolean) {
+    const index = parseInt(key.replace(/\D/g, ""), 10);
+
+    this.wsControl.sendCommand({
+      Type: "LAN_X_SET_LOCO_FUNCTION",
+      Payload: {
+        LocoAddress: this.locoState().LocoAddress,
+        FunctionIndex: index,
+        SwitchType: isActive ? "on" : "off"
+      }
+    });
   }
 
 }

@@ -1,13 +1,25 @@
 <p-toggle-button
   onLabel="LICHT AN"
   offLabel="LICHT AUS"
-  [ngModel]=locoState().Light>
+  [ngModel]=locoState().Light
+  (onChange)="toggleLight($event.checked)">
 </p-toggle-button>
 
 @for (key of functionKeys(); track key) {
-  <p-toggle-button
-    onLabel="{{key}}"
-    offLabel="{{key}}"
-  [ngModel]=locoState().Functions[key]>
-  </p-toggle-button>
+  @if (isHonkFunction(key)) {
+    <p-button
+      [label]="key"
+      (mousedown)="sendFunction(key, true)"
+      (mouseup)="sendFunction(key, false)"
+      (mouseleave)="sendFunction(key, false)">
+
+    </p-button>
+  } @else {
+    <p-toggle-button
+      onLabel="{{key}}"
+      offLabel="{{key}}"
+      [ngModel]=locoState().Functions[key]
+      (onChange)="sendFunction(key, $event.checked)">
+    </p-toggle-button>
+  }
 }
