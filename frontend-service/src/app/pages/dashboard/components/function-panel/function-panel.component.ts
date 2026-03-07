@@ -1,23 +1,30 @@
 import { Component, computed, signal, inject } from '@angular/core';
+import { toSignal} from '@angular/core/rxjs-interop';
+
 import { ToggleButtonModule } from 'primeng/togglebutton';
 import { FormsModule } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { TagModule } from 'primeng/tag';
 
 import { LocoInfo} from '../../../../data/models/loco.model';
+
 import { ControlWebsocketService } from '../../../../core/services/websocket-services/control-websocket.service';
-import {ButtonModule} from 'primeng/button';
+import {TelemetryWebsocketService} from '../../../../core/services/websocket-services/telemetry-websocket.service';
 
 @Component({
   selector: 'app-function-panel',
   imports: [
     ToggleButtonModule,
     FormsModule,
-    ButtonModule
+    ButtonModule,
+    TagModule
   ],
   templateUrl: './function-panel.component.html',
   styleUrl: './function-panel.component.css',
 })
 export class FunctionPanelComponent {
   private wsControl = inject(ControlWebsocketService);
+  private wsTelemetry = inject(TelemetryWebsocketService);
 
   locoState = signal<LocoInfo>({
     Type: "LAN_X_LOCO_INFO",
@@ -36,6 +43,40 @@ export class FunctionPanelComponent {
     Mode: 128,
     Busy: false,
   });
+
+  telemetryState = toSignal(this.wsTelemetry.data$, {
+    initialValue: {
+      Type: 'LAN_RAILCOM_DATACHANGED',
+      LocoAddress: 3,
+      ReceiveCounter: 0,
+      ErrorCounter: 0,
+      Options: 0,
+      Speed: 0,
+      QoS: 0,
+      Timestamp_Recorded: 0
+    }
+  });
+
+  isOnline = toSignal(this.wsTelemetry.isOnline$, {
+    initialValue: false
+  });
+
+  currentStatus = computed<{label: string, severity: "success" | "warn" | "danger"}>(() => {
+    if (!this.isOnline()) return {
+      label: "OFFLINE",
+      severity: "danger",
+    };
+
+    if (this.telemetryState().Speed > 0) return {
+      label: "FÄHRT",
+      severity: "success",
+    }
+
+    return {
+      label: "STEHT",
+      severity: "warn",
+    }
+  })
 
   isHonkFunction(key: string): boolean {
     const honkKeys = ["F2", "F3", "F4"];

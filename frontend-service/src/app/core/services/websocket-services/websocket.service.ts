@@ -17,6 +17,10 @@ export abstract class WebsocketService<T> {
     return this.socket;
   }
 
+  public getDataSubject$(): Subject<T> {
+    return this._dataSubject$
+  }
+
   protected connect(): void {
     console.log("Verbinde WebSocket für ${this.url}...");
     this.socket = new WebSocket(this.url);

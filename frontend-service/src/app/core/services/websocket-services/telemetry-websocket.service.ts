@@ -1,4 +1,7 @@
 import { Injectable } from '@angular/core';
+import { merge, of, timer } from 'rxjs';
+import { switchMap, startWith, shareReplay, map } from 'rxjs/operators';
+
 import {WebsocketService} from './websocket.service';
 import {TelemetryData} from '../../../data/models/loco.model';
 
@@ -13,4 +16,11 @@ export class TelemetryWebsocketService extends WebsocketService<TelemetryData> {
     super();
     this.connect();
   }
+
+
+  public isOnline$ = this.getDataSubject$().pipe(
+    switchMap(() => merge(of(true), timer(2000).pipe(map(() => false)))),
+    startWith(false),
+    shareReplay(1),
+  )
 }

@@ -1,3 +1,10 @@
+<span>Status </span>
+<p-tag
+  [severity]="currentStatus().severity"
+  [value]="currentStatus().label">
+
+</p-tag>
+
 <p-toggle-button
   onLabel="LICHT AN"
   offLabel="LICHT AUS"
@@ -9,6 +16,7 @@
   @if (isHonkFunction(key)) {
     <p-button
       [label]="key"
+      [severity]="locoState().Functions[key] ? 'primary' : 'secondary'"
       (mousedown)="sendFunction(key, true)"
       (mouseup)="sendFunction(key, false)"
       (mouseleave)="sendFunction(key, false)">
