@@ -1,33 +1,70 @@
-<span>Status </span>
-<p-tag
-  [severity]="currentStatus().severity"
-  [value]="currentStatus().label">
+<div class="h-full flex flex-col bg-zinc-100 border-zinc-300 rounded-lg shadow-sm overflow-hidden">
+  <div class="p-4 border-b text-lg border-b-zinc-200 flex justify-between items-center">
+    <span class="font-bold text-zinc-800">
+      BR 650, SWEG
+    </span>
+  </div>
 
-</p-tag>
+  <div class="flex-1 p-4 overflow-y-auto">
+    <div class="mb-4 bg-zinc-100">
+      <p-image
+        src="Dieseltriebwagen-BR-650-SWEG.jpg" imageClass="rounded-xl">
+      </p-image>
+    </div>
 
-<p-toggle-button
-  onLabel="LICHT AN"
-  offLabel="LICHT AUS"
-  [ngModel]=locoState().Light
-  (onChange)="toggleLight($event.checked)">
-</p-toggle-button>
+    <div class="flex flex-col gap-3 mb-5">
+      <div class="flex justify-between items-center pb-2">
+        <span class="text-zinc-500 text-sm font-bold">Lokadresse:</span>
+        <span class="text-zinc-800 text-sm font-bold">{{ locoState().LocoAddress }}</span>
+      </div>
+      <div class="flex justify-between items-center pb-2">
+        <span class="text-zinc-500 text-sm font-bold">Protokoll:</span>
+        <span class="text-zinc-800 text-sm font-bold">DCC {{ locoState().Mode }}</span>
+      </div>
+      <div class="flex justify-between items-center pb-2">
+        <span class="text-zinc-500 text-sm font-bold">Status</span>
+        <p-tag
+          [severity]="currentStatus().severity"
+          [value]="currentStatus().label" class="w-18">
+        </p-tag>
+      </div>
+    </div>
 
-@for (key of functionKeys(); track key) {
-  @if (isHonkFunction(key)) {
-    <p-button
-      [label]="key"
-      [severity]="locoState().Functions[key] ? 'primary' : 'secondary'"
-      (mousedown)="sendFunction(key, true)"
-      (mouseup)="sendFunction(key, false)"
-      (mouseleave)="sendFunction(key, false)">
+    <p-divider align="center">
+    </p-divider>
 
-    </p-button>
-  } @else {
-    <p-toggle-button
-      onLabel="{{key}}"
-      offLabel="{{key}}"
-      [ngModel]=locoState().Functions[key]
-      (onChange)="sendFunction(key, $event.checked)">
-    </p-toggle-button>
-  }
-}
+    <div class="grid grid-cols-2 gap-2 pb-2">
+      <div class="col-span-2">
+        <p-toggle-button
+          onLabel="LICHT AN"
+          offLabel="LICHT AUS"
+          [ngModel]=locoState().Light
+          (onChange)="toggleLight($event.checked)"
+          fluid>
+        </p-toggle-button>
+      </div>
+
+
+      @for (key of functionKeys(); track key) {
+        @if (isHonkFunction(key)) {
+          <p-button
+            [label]="key"
+            [severity]="locoState().Functions[key] ? 'primary' : 'secondary'"
+            (mousedown)="sendFunction(key, true)"
+            (mouseup)="sendFunction(key, false)"
+            (mouseleave)="sendFunction(key, false)"
+            fluid>
+          </p-button>
+        } @else {
+          <p-toggle-button
+            onLabel="{{key}}"
+            offLabel="{{key}}"
+            [ngModel]=locoState().Functions[key]
+            (onChange)="sendFunction(key, $event.checked)"
+            fluid>
+          </p-toggle-button>
+        }
+      }
+    </div>
+  </div>
+</div>

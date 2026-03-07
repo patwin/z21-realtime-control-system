@@ -5,6 +5,8 @@ import { ToggleButtonModule } from 'primeng/togglebutton';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
+import { ImageModule } from 'primeng/image';
+import { DividerModule } from 'primeng/divider';
 
 import { LocoInfo} from '../../../../data/models/loco.model';
 
@@ -17,7 +19,9 @@ import {TelemetryWebsocketService} from '../../../../core/services/websocket-ser
     ToggleButtonModule,
     FormsModule,
     ButtonModule,
-    TagModule
+    TagModule,
+    ImageModule,
+    DividerModule
   ],
   templateUrl: './function-panel.component.html',
   styleUrl: './function-panel.component.css',

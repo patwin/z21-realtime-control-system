@@ -54,8 +54,8 @@ const MyPreset = definePreset(Lara, {
 
             checkedBackground: '{primary.400}',
             checkedBorderColor: '{primary.400}',
-            checkedColor: '{zinc.800}'
-          }
+            checkedColor: '{zinc.800}',
+          },
         }
       }
     },
@@ -67,6 +67,18 @@ const MyPreset = definePreset(Lara, {
               fontWeight: '700',
             },
             primary: {
+              background: '{primary.400}',
+              borderColor: '{primary.400}',
+              color: '{zinc.800}',
+
+              activeBackground: '{primary.400}',
+              activeColor: '{zinc.800}',
+              activeBorderColor: '{primary.400}',
+
+              hoverBackground: '{primary.400}',
+              hoverColor: '{zinc.800}',
+            },
+            secondary: {
               background: '{zinc.200}',
               borderColor: '{zinc.400}',
               color: '{zinc.800}',
@@ -74,10 +86,6 @@ const MyPreset = definePreset(Lara, {
               hoverBackground: '{zinc.400}',
               hoverBorderColor: '{zinc.400}',
               hoverColor: '{zinc.800}',
-
-              activeBackground: '{primary.400}',
-              activeColor: '{zinc.800}',
-              activeBorderColor: '{primary.400}',
             }
           }
         }
