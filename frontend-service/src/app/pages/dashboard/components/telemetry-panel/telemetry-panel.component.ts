@@ -24,33 +24,58 @@ export class TelemetryPanelComponent {
       {
         data: this.historyState().map(data => data.Speed),
         fill: true,
-        borderColor: "#3b82f6",
+        borderColor: "#0c4a6e",
+        backgroundColor: "rgba(12, 74, 110, 0.2)",
         tension: 0.4,
         pointRadius: 0,
       }]
   }));
 
+  qosData = computed(() => ({
+    labels: this.historyState().map(() => ""),
+    datasets: [
+      {
+        data: this.historyState().map(data => data.QoS),
+        fill: true,
+        borderColor: "#0c4a6e",
+        backgroundColor: "rgba(12, 74, 110, 0.2)",
+        tension: 0.4,
+        pointRadius: 0,
+      }
+    ]
+  }));
 
-  chartOptions = {
-    animation: false,
-    plugins: {
-      legend: {
-        display: false
-      },
-      scales: {
-        x: {display: false},
-        y: {
-          grid: {color: "rgba(255,255,255,0.05"},
-          ticks: {
-            color: '#a1a1aa',
-            font: {size: 10}
-          }
+
+  speedChartOptions = this.getChartOptions({ max: 260 });
+  qosChartOptions = this.getChartOptions({suggestedMax: 50});
+
+  private getChartOptions(config: { max?: number, suggestedMax?: number }) {
+    return {
+      animation: false,
+      plugins: {
+        legend: {
+          display: false
         }
       },
-      elements: {
-        point: {radius: 0},
-        line: {borderWidth: 2}
+      scales: {
+        y: {
+          min: 0,
+          max: config.max,
+          suggestedMax: config.suggestedMax,
+          grid: {
+            display: false //
+          }
+        },
+        x: {
+          display: true,
+          grid: {
+            display: false //
+          },
+          ticks: {
+            display: true
+          }
+        }
       }
     }
-  };
+  }
 }

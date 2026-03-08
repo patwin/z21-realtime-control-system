@@ -11,7 +11,7 @@ export class TelemetryHistoryService {
   private ws = inject(TelemetryWebsocketService);
 
   public readonly telemetryHistory$: Observable<TelemetryData[]> = this.ws.data$.pipe(
-      scan((buffer, next) => [...buffer, next].slice(-300), [] as TelemetryData[]),
+      scan((buffer, next) => [...buffer, next].slice(-50), [] as TelemetryData[]),
       shareReplay(1)
   );
 }
