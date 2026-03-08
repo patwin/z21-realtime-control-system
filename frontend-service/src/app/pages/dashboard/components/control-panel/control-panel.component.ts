@@ -9,7 +9,7 @@ import { DividerModule} from 'primeng/divider';
 
 import { TelemetryWebsocketService } from '../../../../core/services/websocket-services/telemetry-websocket.service';
 import { ControlWebsocketService } from '../../../../core/services/websocket-services/control-websocket.service';
-import { LocoInfo } from '../../../../data/models/loco.model';
+import {LocoInfo, TelemetryData} from '../../../../data/models/loco.model';
 
 
 
@@ -44,7 +44,7 @@ export class ControlPanelComponent {
       Options: 0,
       Speed: 0,
       QoS: 0
-    } as any
+    } as TelemetryData
   });
 
   locoState = signal<LocoInfo>({
