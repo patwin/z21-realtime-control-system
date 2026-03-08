@@ -1,5 +1,5 @@
 import { Component, computed, signal, inject } from '@angular/core';
-import { toSignal} from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 
 import { ToggleButtonModule } from 'primeng/togglebutton';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +11,7 @@ import { DividerModule } from 'primeng/divider';
 import { LocoInfo} from '../../../../data/models/loco.model';
 
 import { ControlWebsocketService } from '../../../../core/services/websocket-services/control-websocket.service';
-import {TelemetryWebsocketService} from '../../../../core/services/websocket-services/telemetry-websocket.service';
+import { TelemetryWebsocketService } from '../../../../core/services/websocket-services/telemetry-websocket.service';
 
 @Component({
   selector: 'app-function-panel',
@@ -26,9 +26,13 @@ import {TelemetryWebsocketService} from '../../../../core/services/websocket-ser
   templateUrl: './function-panel.component.html',
   styleUrl: './function-panel.component.css',
 })
+
+
 export class FunctionPanelComponent {
   private wsControl = inject(ControlWebsocketService);
   private wsTelemetry = inject(TelemetryWebsocketService);
+
+  private readonly HONK_KEYS = ["F2", "F3", "F4"];
 
   locoState = signal<LocoInfo>({
     Type: "LAN_X_LOCO_INFO",
@@ -37,12 +41,8 @@ export class FunctionPanelComponent {
     Step: 0,
     Light: false,
     Functions: {
-      "F1": false,
-      "F2": false,
-      "F3": false,
-      "F4": false,
-      "F5": false,
-      "F6": false
+      "F1": false, "F2": false, "F3": false, "F4": false, "F5": false,
+      "F6": false, "F7": false, "F8": false, "F9": false, "F10": false,
     },
     Mode: 128,
     Busy: false,
@@ -82,17 +82,19 @@ export class FunctionPanelComponent {
     }
   })
 
-  isHonkFunction(key: string): boolean {
-    const honkKeys = ["F2", "F3", "F4"];
+  functionList = computed(() => {
+    const functions = this.locoState().Functions;
+    const keys = Object.keys(functions).slice(0, 10);
 
-    return honkKeys.includes(key);
-  }
-
-
-  functionKeys = computed(() => Object.keys(this.locoState().Functions).slice(0,10));
+    return keys.map(key => ({
+      key: key,
+      isActive: functions[key as keyof typeof functions],
+      isHonk: this.HONK_KEYS.includes(key),
+    }))
+  })
 
   constructor() {
-    this.wsControl.data$.subscribe((data) => {
+    this.wsControl.data$.pipe(takeUntilDestroyed()).subscribe((data) => {
       this.locoState.set(data);
     })
   }
@@ -113,5 +115,4 @@ export class FunctionPanelComponent {
       }
     });
   }
-
 }

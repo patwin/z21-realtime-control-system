@@ -38,29 +38,29 @@
         <p-toggle-button
           onLabel="LICHT AN"
           offLabel="LICHT AUS"
-          [ngModel]=locoState().Light
+          [ngModel]="locoState().Light"
           (onChange)="toggleLight($event.checked)"
           fluid>
         </p-toggle-button>
       </div>
 
 
-      @for (key of functionKeys(); track key) {
-        @if (isHonkFunction(key)) {
+      @for (locoFunction of functionList(); track locoFunction.key) {
+        @if (locoFunction.isHonk) {
           <p-button
-            [label]="key"
-            [severity]="locoState().Functions[key] ? 'primary' : 'secondary'"
-            (mousedown)="sendFunction(key, true)"
-            (mouseup)="sendFunction(key, false)"
-            (mouseleave)="sendFunction(key, false)"
+            [label]="locoFunction.key"
+            [severity]="locoFunction.isActive ? 'primary' : 'secondary'"
+            (mousedown)="sendFunction(locoFunction.key, true)"
+            (mouseup)="sendFunction(locoFunction.key, false)"
+            (mouseleave)="sendFunction(locoFunction.key, false)"
             fluid>
           </p-button>
         } @else {
           <p-toggle-button
-            onLabel="{{key}}"
-            offLabel="{{key}}"
-            [ngModel]=locoState().Functions[key]
-            (onChange)="sendFunction(key, $event.checked)"
+            [onLabel]="locoFunction.key"
+            [offLabel]="locoFunction.key"
+            [ngModel]=locoState().Functions[locoFunction.key]
+            (onChange)="sendFunction(locoFunction.key, $event.checked)"
             fluid>
           </p-toggle-button>
         }
