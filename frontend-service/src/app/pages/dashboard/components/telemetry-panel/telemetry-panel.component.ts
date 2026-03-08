@@ -7,6 +7,8 @@ import { ButtonModule } from 'primeng/button';
 import { TelemetryHistoryService } from '../../../../core/services/history-services/telemetry-history.service';
 import { ControlWebsocketService } from '../../../../core/services/websocket-services/control-websocket.service';
 
+import {LocoInfo} from '../../../../data/models/loco.model';
+
 
 @Component({
   selector: 'app-telemetry-panel',
@@ -37,45 +39,21 @@ export class TelemetryPanelComponent {
       Functions: {},
       Mode: 128,
       Busy: false,
-    }
+    } as LocoInfo
   });
+
+  lastSpeed = computed(() => this.historyState().at(-1)?.Speed ?? 0);
+  lastQos = computed(() => this.historyState().at(-1)?.QoS ?? 0);
 
   speedData = computed(() => ({
     labels: this.historyState().map(() => ""),
-    datasets: [
-      {
-        data: this.historyState().map(data => data.Speed),
-        fill: true,
-        borderColor: "#0c4a6e",
-        backgroundColor: "rgba(12, 74, 110, 0.2)",
-        tension: 0.4,
-        pointRadius: 0,
-      }]
+    datasets: [this.createDataset(this.historyState().map(data => data.Speed))]
   }));
 
   qosData = computed(() => ({
     labels: this.historyState().map(() => ""),
-    datasets: [
-      {
-        data: this.historyState().map(data => data.QoS),
-        fill: true,
-        borderColor: "#0c4a6e",
-        backgroundColor: "rgba(12, 74, 110, 0.2)",
-        tension: 0.4,
-        pointRadius: 0,
-      }
-    ]
+    datasets: [this.createDataset(this.historyState().map(data => data.QoS))]
   }));
-
-  lastSpeed = computed(() => {
-    const history = this.historyState();
-    return history.length > 0 ? history[history.length - 1].Speed : 0
-  });
-
-  lastQos = computed(() => {
-    const history = this.historyState();
-    return history.length > 0 ? history[history.length - 1].QoS : 0
-  });
 
   speedChartOptions = this.getChartOptions({ max: 260 });
   qosChartOptions = this.getChartOptions({suggestedMax: 50});
@@ -84,29 +62,32 @@ export class TelemetryPanelComponent {
     return {
       animation: false,
       plugins: {
-        legend: {
-          display: false
-        }
+        legend: { display: false }
       },
       scales: {
         y: {
           min: 0,
           max: config.max,
           suggestedMax: config.suggestedMax,
-          grid: {
-            display: false //
-          }
+          grid: { display: false }
         },
         x: {
           display: true,
-          grid: {
-            display: false //
-          },
-          ticks: {
-            display: true
-          }
+          grid: { display: false },
+          ticks: { display: false }
         }
       }
+    }
+  }
+
+  private createDataset(dataArray: number[]) {
+    return {
+      data: dataArray,
+      fill: true,
+      borderColor: "#0c4a6e",
+      backgroundColor: "rgba(12, 74, 110, 0.2)",
+      tension: 0.4,
+      pointRadius: 0,
     }
   }
 
