@@ -1,2 +1,6 @@
 <p-chart type="line" [data]="speedData()" [options]="speedChartOptions"></p-chart>
 <p-chart type="line" [data]="qosData()" [options]="qosChartOptions"></p-chart>
+<p-button
+  label="NOT-HALT"
+  (onClick)="sendEStop()">
+</p-button>
