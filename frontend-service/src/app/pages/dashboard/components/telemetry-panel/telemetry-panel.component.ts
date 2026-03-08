@@ -12,7 +12,7 @@ import { ControlWebsocketService } from '../../../../core/services/websocket-ser
   selector: 'app-telemetry-panel',
   imports: [
     ChartModule,
-    ButtonModule
+    ButtonModule,
   ],
   templateUrl: './telemetry-panel.component.html',
   styleUrl: './telemetry-panel.component.css',
@@ -66,6 +66,16 @@ export class TelemetryPanelComponent {
       }
     ]
   }));
+
+  lastSpeed = computed(() => {
+    const history = this.historyState();
+    return history.length > 0 ? history[history.length - 1].Speed : 0
+  });
+
+  lastQos = computed(() => {
+    const history = this.historyState();
+    return history.length > 0 ? history[history.length - 1].QoS : 0
+  });
 
   speedChartOptions = this.getChartOptions({ max: 260 });
   qosChartOptions = this.getChartOptions({suggestedMax: 50});

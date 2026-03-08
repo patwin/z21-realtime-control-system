@@ -1,6 +1,46 @@
-<p-chart type="line" [data]="speedData()" [options]="speedChartOptions"></p-chart>
-<p-chart type="line" [data]="qosData()" [options]="qosChartOptions"></p-chart>
-<p-button
-  label="NOT-HALT"
-  (onClick)="sendEStop()">
-</p-button>
+<div class="h-full flex flex-col bg-zinc-100 border-zinc-300 rounded-lg shadow-sm overflow-hidden">
+  <div class="p-4 border-b text-lg border-b-zinc-200 flex justify-between items-center">
+    <span class="font-bold text-zinc-800">
+      TELEMETRIE
+    </span>
+  </div>
+
+  <div class="flex-1 p-4 overflow-y-auto">
+    <div class="mb-4">
+      <div class="flex justify-between mb-1">
+        <span class="text-zinc-500 text-sm font-bold">Geschwindigkeit:</span>
+        <span class="text-zinc-500 text-sm font-bold tracking-tighter">{{ lastSpeed() }} km/h</span>
+      </div>
+      <p-chart
+        type="line"
+        [data]="speedData()"
+        [options]="speedChartOptions"
+        height="200px">
+      </p-chart>
+    </div>
+
+    <div class="mb-4">
+      <div class="flex justify-between mb-1">
+        <span class="text-zinc-500 text-sm font-bold">Quality of Service:</span>
+        <span class="text-zinc-500 text-sm font-bold tracking-tighter">{{ lastQos() }}</span>
+      </div>
+      <p-chart
+        type="line"
+        [data]="qosData()"
+        [options]="qosChartOptions"
+        height="200px">
+      </p-chart>
+    </div>
+  </div>
+
+  <div class="p-4">
+    <p-button
+      label="NOT-HALT"
+      severity="danger"
+      (onClick)="sendEStop()"
+      fluid>
+    </p-button>
+  </div>
+</div>
+
+
