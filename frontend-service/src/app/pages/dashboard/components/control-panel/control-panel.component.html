@@ -1,15 +1,15 @@
 <div class="h-full flex flex-col gap-3 overflow-hidden bg-zinc-200">
   <div class="grow relative rounded-lg overflow-hidden bg-zinc-100 border border-zinc-300 shadow-sm w-full aspect-video">
     <div class="bg-zinc-400 absolute top-0 left-0 w-full h-full flex items-center justify-center">
-      <span class="text-xl text-shadow-zinc-800 italic">LIVE VIDEO FEED</span>
+      <span class="text-xl text-zinc-800 italic">LIVE VIDEO FEED</span>
     </div>
   </div>
 
-  <div class="flex-none flex flex-col bg-zinc-200 border-zinc-300 rounded-lg shadow-sm overflow-hidden">
+  <div class="flex-none flex flex-col bg-zinc-200 border-zinc-300 border rounded-lg shadow-sm overflow-hidden">
     <div class="pt-6 pb-4 text-center border-b border-zinc-300 bg-zinc-100">
       <div class="inline-block relative">
         <span class="font-bold text-sky-900 text-7xl tracking-tighter">
-          {{ telemetryState()?.Speed }}
+          {{ telemetryState().Speed }}
         </span>
         <span class="text-xl text-zinc-500 ml-2 font-medium">
           km/h
@@ -30,7 +30,7 @@
           [ngModel]="currentDirection()"
           [options]="directionOptions"
           (onChange)="onDirectionChange($event)"
-          unselectable
+          [allowEmpty]="false"
           fluid>
         </p-select-button>
       </div>

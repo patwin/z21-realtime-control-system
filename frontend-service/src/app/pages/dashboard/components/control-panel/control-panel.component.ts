@@ -1,15 +1,15 @@
-import {Component, inject, signal, computed, DestroyRef} from '@angular/core';
-import {Subject, throttleTime} from 'rxjs';
-import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
+import { Component, inject, signal, computed } from '@angular/core';
+import { Subject, throttleTime } from 'rxjs';
+import {takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { SliderModule } from 'primeng/slider';
 import { FormsModule } from '@angular/forms';
-import { DividerModule} from 'primeng/divider';
+import { DividerModule } from 'primeng/divider';
 
 import { TelemetryWebsocketService } from '../../../../core/services/websocket-services/telemetry-websocket.service';
 import { ControlWebsocketService } from '../../../../core/services/websocket-services/control-websocket.service';
-import {LocoInfo, TelemetryData} from '../../../../data/models/loco.model';
+import { LocoInfo, TelemetryData } from '../../../../data/models/loco.model';
 
 
 
@@ -27,7 +27,6 @@ import {LocoInfo, TelemetryData} from '../../../../data/models/loco.model';
 export class ControlPanelComponent {
   private wsTelemetry = inject(TelemetryWebsocketService);
   private wsControl = inject(ControlWebsocketService);
-  private destroyRef = inject(DestroyRef);
 
   private step$ = new Subject<number>();
 
@@ -67,20 +66,16 @@ export class ControlPanelComponent {
 
   constructor() {
     this.wsControl.data$
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed())
       .subscribe((data) => {
-        console.log("Control-Panel hat Daten empfangen: ", data);
-
-        if (this.isDragging) {
-          data.Step = this.locoState().Step;
-        }
-        this.locoState.set(data);
+        const newState = this.isDragging ? {...data, Step: this.locoState().Step } : data;
+        this.locoState.set(newState);
       });
 
     // Drosselung für Slider-Bewegung
     this.step$.pipe(
       throttleTime(100, undefined, { leading: true, trailing: true }),
-      takeUntilDestroyed(this.destroyRef)
+      takeUntilDestroyed()
     ).subscribe(speed => {
       this.sendControlCommand(speed, this.locoState().Direction);
     })
@@ -91,10 +86,7 @@ export class ControlPanelComponent {
     const step = this.locoState().Step;
     const direction = this.locoState().Direction;
 
-    if (step === 0)
-      return "stop";
-
-    return direction;
+    return step === 0 ? "stop" : direction;
   });
 
 
@@ -125,10 +117,7 @@ export class ControlPanelComponent {
   }
 
   private stop() {
-    this.locoState.update(step => ({
-      ...step, Step: 0
-    }));
-
+    this.locoState.update(step => ({ ...step, Step: 0 }));
     this.sendControlCommand(0, this.locoState().Direction);
   }
 
@@ -138,7 +127,7 @@ export class ControlPanelComponent {
   }
 
   // KOMMUNIKATION //
-  private sendControlCommand(step: number, direction: any) {
+  private sendControlCommand(step: number, direction: "forward" | "backward") {
     this.wsControl.sendCommand({
       Type: "LAN_X_SET_LOCO_DRIVE",
       Payload: {
@@ -149,5 +138,4 @@ export class ControlPanelComponent {
       }
     });
   }
-
 }
