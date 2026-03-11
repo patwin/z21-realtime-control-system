@@ -7,7 +7,7 @@
 
   <div class="flex-1 p-4 overflow-y-auto">
     <div class="mb-4">
-      <div class="flex justify-between mb-1">
+      <div class="flex justify-between mb-2">
         <span class="text-zinc-500 text-sm font-bold">Geschwindigkeit:</span>
         <span class="text-zinc-500 text-sm font-bold tracking-tighter">{{ lastSpeed() }} km/h</span>
       </div>
@@ -33,19 +33,44 @@
     </div>
   </div>
 
-  <div>
-    <p-button
-      [label]="isRecording() ? 'STOPPEN' : 'STARTEN'"
-      [severity]="isRecording() ? 'danger': 'secondary'"
+  <div class="p-4 bg-zinc-100 border-t border-zinc-200 flex flex-col gap-3">
+    <div class="flex justify-between items-center">
+      <span class="font-bold text-xs text-zinc-500 uppercase tracking-widest">Latenzanalyse</span>
 
+      @if (isRecording()) {
+        <div class="flex items-center gap-1.5 bg-red-100 px-2 py-0.5 rounded border border-red-200">
+          <div class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
+          <span class="font-bold text-xs text-red-600 tracking-widest animate-pulse">REC</span>
+        </div>
+      }
+    </div>
+
+    <p-button
+      [label]="isRecording() ? 'MESSUNG STOPPEN' : 'LATENZTEST STARTEN'"
+      [severity]="isRecording() ? 'danger': 'secondary'"
+      [outlined]="isRecording()"
       (onClick)="toggleRecording()"
-      fluid
-    >
+      fluid>
     </p-button>
 
-    <div>
-      <p-button label="CSV Telemetry" size="small" (onClick)="downloadCSV('LAN_RAILCOM_DATACHANGED')"></p-button>
-      <p-button label="CSV Control" size="small" (onClick)="downloadCSV('LAN_X_LOCO_INFO')"></p-button>
+    <div class="grid grid-cols-2 gap-2 mt-1">
+      <p-button
+        label="CSV Telemetry"
+        size="small"
+        severity="primary"
+        [text]="true"
+        (onClick)="downloadCSV('LAN_RAILCOM_DATACHANGED')"
+        [disabled]="isRecording()"
+        fluid></p-button>
+      <p-button
+        label="CSV Control"
+        size="small"
+        severity="primary"
+        [text]="true"
+        (onClick)="downloadCSV('LAN_X_LOCO_INFO')"
+        [disabled]="isRecording()"
+        fluid>
+      </p-button>
     </div>
   </div>
 
