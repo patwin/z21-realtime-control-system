@@ -47,15 +47,16 @@ export class ControlPanelComponent {
   });
 
   locoState = signal<LocoInfo>({
-    Type: "LAN_X_LOCO_INFO",
-    LocoAddress: 3,
-    Direction: "forward",
-    Step: 0,
-    Light: false,
-    Functions: {},
-    Mode: 128,
-    Busy: false,
-  });
+      Type: "LAN_X_LOCO_INFO",
+      LocoAddress: 3,
+      Direction: "forward",
+      Step: 0,
+      Light: false,
+      Functions: {},
+      Mode: 128,
+      Busy: false,
+    } as LocoInfo
+  );
 
   directionOptions = [
     { label: "RÜCKWÄRTS", value: "backward" },

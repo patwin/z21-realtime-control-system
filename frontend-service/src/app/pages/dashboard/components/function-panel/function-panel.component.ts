@@ -46,6 +46,7 @@ export class FunctionPanelComponent {
     },
     Mode: 128,
     Busy: false,
+    Timestamp_Recorded: 0,
   });
 
   telemetryState = toSignal(this.wsTelemetry.data$, {

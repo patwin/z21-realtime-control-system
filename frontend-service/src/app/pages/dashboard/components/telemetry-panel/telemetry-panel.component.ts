@@ -8,6 +8,7 @@ import { TelemetryHistoryService } from '../../../../core/services/history-servi
 import { ControlWebsocketService } from '../../../../core/services/websocket-services/control-websocket.service';
 
 import {LocoInfo} from '../../../../data/models/loco.model';
+import {LatencyLoggerService} from '../../../../core/services/evaluation-services/latency-logger.service';
 
 
 @Component({
@@ -24,6 +25,8 @@ import {LocoInfo} from '../../../../data/models/loco.model';
 export class TelemetryPanelComponent {
   private historyService = inject(TelemetryHistoryService);
   private wsControl = inject(ControlWebsocketService);
+
+  private logger = inject(LatencyLoggerService);
 
   historyState = toSignal(this.historyService.telemetryHistory$, {
     initialValue: []
@@ -54,6 +57,8 @@ export class TelemetryPanelComponent {
     labels: this.historyState().map(() => ""),
     datasets: [this.createDataset(this.historyState().map(data => data.QoS))]
   }));
+
+  isRecording = this.logger.isRecording;
 
   speedChartOptions = this.getChartOptions({ max: 260 });
   qosChartOptions = this.getChartOptions({suggestedMax: 50});
@@ -101,5 +106,13 @@ export class TelemetryPanelComponent {
         EmergencyStop: true,
       }
     })
+  }
+
+  toggleRecording() {
+    this.logger.toggleRecording();
+  }
+
+  downloadCSV(type: "LAN_RAILCOM_DATACHANGED" | "LAN_X_LOCO_INFO") {
+    this.logger.downloadCsv(type);
   }
 }

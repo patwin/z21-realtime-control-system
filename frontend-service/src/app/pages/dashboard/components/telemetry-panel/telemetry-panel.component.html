@@ -33,6 +33,22 @@
     </div>
   </div>
 
+  <div>
+    <p-button
+      [label]="isRecording() ? 'STOPPEN' : 'STARTEN'"
+      [severity]="isRecording() ? 'danger': 'secondary'"
+
+      (onClick)="toggleRecording()"
+      fluid
+    >
+    </p-button>
+
+    <div>
+      <p-button label="CSV Telemetry" size="small" (onClick)="downloadCSV('LAN_RAILCOM_DATACHANGED')"></p-button>
+      <p-button label="CSV Control" size="small" (onClick)="downloadCSV('LAN_X_LOCO_INFO')"></p-button>
+    </div>
+  </div>
+
   <div class="p-4">
     <p-button
       label="NOT-HALT"

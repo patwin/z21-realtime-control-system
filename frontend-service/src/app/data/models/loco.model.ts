@@ -7,7 +7,7 @@ export interface LocoInfo {
   Busy: boolean;
   Light: boolean;
   Functions: {[key: string]: boolean};
-  Timestamp_Recorded?: number;
+  Timestamp_Recorded: number;
 }
 
 
