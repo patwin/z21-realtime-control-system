@@ -18,9 +18,9 @@ class PersistenceConsumer():
 
     def start_consumer(self):
         consumer = Consumer({
-            'bootstrap.servers': KAFKA_BOOTSTRAP,
-            'group.id': self.group_id,
-            'auto.offset.reset': 'earliest',
+            "bootstrap.servers": KAFKA_BOOTSTRAP,
+            "group.id": self.group_id,
+            "auto.offset.reset": "earliest",
         })
 
         influxdb_client = InfluxDBClient()
@@ -40,12 +40,12 @@ class PersistenceConsumer():
                         "Schreibe Event von Topic {topic} in Batch: timestamp = {timestamp} key = {key:6} value = {value:12}".format(
                             topic=msg.topic(),
                             timestamp=msg.timestamp(),
-                            key=msg.key().decode('utf-8'),
-                            value=msg.value().decode('utf-8')
+                            key=msg.key().decode("utf-8"),
+                            value=msg.value().decode("utf-8")
                         )
                     )
 
-                    data = json.loads(msg.value().decode('utf-8'))
+                    data = json.loads(msg.value().decode("utf-8"))
 
                     influxdb_client.write(data)
         except KeyboardInterrupt as e:

@@ -29,8 +29,8 @@ def retry_callback(self, data: str, exception: InfluxDBError):
 class InfluxDBClient():
     def __init__(self):
         self.write_options = WriteOptions(
-            batch_size=1000,
-            flush_interval=100,
+            batch_size=10000,
+            flush_interval=1000,
             write_scheduler=ThreadPoolScheduler(max_workers=16),
         )
 
@@ -53,16 +53,16 @@ class InfluxDBClient():
     def write(self, data: any):
         try:
             point = (Point(TABLE)
-                     .time(int(data['Timestamp_Recorded']))
-                     .tag('LocoAddress', data['LocoAddress'])
-                     .field('ReceiveCounter', data['ReceiveCounter'])
-                     .field('ErrorCounter', data['ErrorCounter'])
-                     .field('Speed', data['Speed'])
-                     .field('Options', data['Options'])
-                     .field('QoS', data['QoS'])
+                     .time(int(data["Timestamp_Recorded"]))
+                     .tag("LocoAddress", data["LocoAddress"])
+                     .field("ReceiveCounter", data["ReceiveCounter"])
+                     .field("ErrorCounter", data["ErrorCounter"])
+                     .field("Speed", data["Speed"])
+                     .field("Options", data["Options"])
+                     .field("QoS", data["QoS"])
                      )
 
-            self.client.write(record=point, write_precision='ns')
+            self.client.write(record=point, write_precision="ns")
         except Exception as e:
             logger.error(f"Fehler beim Schreiben in InfluxDB: {e}")
 
