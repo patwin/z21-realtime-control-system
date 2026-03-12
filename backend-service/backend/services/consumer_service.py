@@ -24,11 +24,11 @@ class BackendConsumer:
         logger.info(f"Starte Consumer {self} für Topic {self.topic}...")
 
         consumer = AIOConsumer({
-            'bootstrap.servers': KAFKA_BOOTSTRAP,
-            'group.id': self.group_id,
-            'auto.offset.reset': 'latest',
-            'fetch.wait.max.ms': 5,
-            'fetch.min.bytes': 1,
+            "bootstrap.servers": KAFKA_BOOTSTRAP,
+            "group.id": self.group_id,
+            "auto.offset.reset": 'latest',
+            "fetch.wait.max.ms": 5,
+            "fetch.min.bytes": 1,
         })
 
         await consumer.subscribe([self.topic])

@@ -13,10 +13,10 @@ logger = logging.getLogger(__name__)
 class BackendProducer:
     def __init__(self, client_id: str):
         self.producer = Producer({
-            'bootstrap.servers': KAFKA_BOOTSTRAP,
-            'client.id': client_id,
-            'linger.ms': 0,
-            'acks': '1',
+            "bootstrap.servers": KAFKA_BOOTSTRAP,
+            "client.id": client_id,
+            "linger.ms": 0,
+            "acks": "1",
         })
 
         logger.info(f"Verbinde Producer {self} mit Kafka: {KAFKA_BOOTSTRAP}")
