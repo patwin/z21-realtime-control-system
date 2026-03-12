@@ -12,5 +12,5 @@ KAFKA_COMMAND_TOPIC = os.getenv("KAFKA_COMMAND_TOPIC", "z21.commands")
 KAFKA_FUNCTION_TOPIC = os.getenv("KAFKA_FUNCTION_TOPIC", "z21.functions")
 
 
-POLL_INTERVAL = float(os.getenv("POLL_INTERVAL", "1"))
+POLL_INTERVAL = float(os.getenv("POLL_INTERVAL", "0.1"))
 LOCO_ADDRESSES = [3]

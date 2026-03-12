@@ -24,10 +24,10 @@ def delivery_report(err, msg):
 class Z21Producer:
     def __init__(self):
         conf = {
-            'bootstrap.servers': KAFKA_BOOTSTRAP,
-            'client.id': 'z21-gateway',
-            'linger.ms': 0,
-            'acks': '1',
+            "bootstrap.servers": KAFKA_BOOTSTRAP,
+            "client.id": "z21-gateway",
+            "linger.ms": 0,
+            "acks": "1",
         }
 
         logger.info(f"Verbinde zu Kafka: {KAFKA_BOOTSTRAP}")
