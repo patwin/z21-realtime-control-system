@@ -29,8 +29,7 @@ services:
       KAFKA_OFFSET_TOPIC_REPLICATION_FACTOR: 1
       CLUSTER_ID: HweOF1_zQtiy85f3X03EUQ
 
-    ports:
-      - 9092:9092
+    # ports: - 9092:9092
 
   influxdb:
     image: influxdb:3-core
@@ -47,8 +46,7 @@ services:
       - --http-bind=0.0.0.0:8181
     volumes:
       - influx-data:/var/lib/influxdb3/data
-    ports:
-      - 8181:8181
+    ## ports: - 8181:8181
 
 
   z21-gateway:
@@ -70,6 +68,19 @@ services:
     depends_on:
       - influxdb
     restart: unless-stopped
+
+  backend-service:
+    build: ./backend-service
+    container_name: backend-service
+    networks: [z21-network]
+    env_file:
+      - backend-service/.env
+    depends_on:
+      - kafka
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+
 
 
   explorer:
