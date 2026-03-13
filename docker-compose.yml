@@ -55,12 +55,20 @@ services:
     build: ./gateway-service
     container_name: z21-gateway
     depends_on:
-      kafka:
-        condition: service_healthy
-    networks:
-      [z21-network]
+      - kafka
+    networks: [z21-network]
     env_file:
       - gateway-service/.env
+    restart: unless-stopped
+
+  persistence-service:
+    build: ./persistence-service
+    container_name: persistence-service
+    networks: [z21-network]
+    env_file:
+      - persistence-service/.env
+    depends_on:
+      - influxdb
     restart: unless-stopped
 
 
