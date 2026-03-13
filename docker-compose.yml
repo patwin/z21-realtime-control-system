@@ -50,6 +50,20 @@ services:
     ports:
       - 8181:8181
 
+
+  z21-gateway:
+    build: ./gateway-service
+    container_name: z21-gateway
+    depends_on:
+      kafka:
+        condition: service_healthy
+    networks:
+      [z21-network]
+    env_file:
+      - gateway-service/.env
+    restart: unless-stopped
+
+
   explorer:
     image: influxdata/influxdb3-ui:1.6.2
     container_name: influxdb3-explorer
