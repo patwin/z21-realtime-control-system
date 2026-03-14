@@ -1,4 +1,4 @@
-FROM public.ecr.aws/docker/library/python:3.11-slim-bookworm
+FROM python:3.13
 
 RUN apt-get update && apt-get install -y \
     gcc \
