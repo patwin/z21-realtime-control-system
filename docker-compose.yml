@@ -81,7 +81,13 @@ services:
     ports:
       - "8000:8000"
 
-
+  frontend-service:
+    build: ./frontend-service
+    container_name: frontend-service
+    ports:
+      - "4200:80"
+    networks: [z21-network]
+    restart: unless-stopped
 
   explorer:
     image: influxdata/influxdb3-ui:1.6.2
