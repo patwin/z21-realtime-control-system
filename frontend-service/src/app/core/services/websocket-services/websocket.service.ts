@@ -36,7 +36,7 @@ export abstract class WebsocketService<T> {
 
     this.socket.onclose = () => {
       console.log(`Verbindung zu ${this.url} getrennt. Versuche Reconnect in ${this.reconnectDelay} ms...`);
-      setTimeout(() => this.connect());
+      setTimeout(() => this.connect(), this.reconnectDelay);
     };
   }
 }
