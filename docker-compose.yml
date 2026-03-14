@@ -49,7 +49,7 @@ services:
     ## ports: - 8181:8181
 
 
-  z21-gateway:
+  gateway-service:
     build: ./gateway-service
     container_name: z21-gateway
     depends_on:
