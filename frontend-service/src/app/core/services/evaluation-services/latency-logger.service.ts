@@ -43,7 +43,7 @@ export class LatencyLoggerService {
     if (data.length === 0) return alert("Keine Daten im Log.");
 
     const rows = data.map(row => `${row.type};${row.ts_recorded};${row.ts_frontend}`);
-    const csv = ["Type,Timestamp_Recorded_NS,Frontend_Recorded_MS", ...rows].join("\n");
+    const csv = ["Type;Timestamp_Recorded_NS;Frontend_Recorded_MS", ...rows].join("\n");
 
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
