@@ -40,7 +40,7 @@ class Z21Consumer:
 
         try:
             while True:
-                msg = await consumer.poll(0.01)
+                msg = await consumer.poll(1)
 
                 if msg is None:
                     continue
