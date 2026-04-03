@@ -36,8 +36,8 @@ class Z21Producer:
 
     def send(self, topic: str, data: dict):
         try:
-            key = str(data.get("LocoAddress", "unknown")).encode('utf-8')
-            value = json.dumps(data).encode('utf-8')
+            key = str(data.get("LocoAddress", "unknown")).encode("utf-8")
+            value = json.dumps(data).encode("utf-8")
 
             self.producer.produce(
                 topic = topic,
