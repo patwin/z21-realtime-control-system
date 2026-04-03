@@ -26,7 +26,7 @@ class BackendConsumer:
         consumer = AIOConsumer({
             "bootstrap.servers": KAFKA_BOOTSTRAP,
             "group.id": self.group_id,
-            "auto.offset.reset": 'latest',
+            "auto.offset.reset": "latest",
             "fetch.wait.max.ms": 5,
             "fetch.min.bytes": 1,
         })
