@@ -41,12 +41,15 @@
    2. Persistence-Service:
    
    ``docker compose up -d --build persistence-service``
+
    3. Backend-Service:
 
     ``docker compose up -d --build backend-service``
-   4. Frontend-Service:
+   
+   5. Frontend-Service:
 
     ``docker compose up -d --build frontend-service``
+
    5. Gateway-Service:
 
     ``docker compose up -d --build gateway-service``
