@@ -38,6 +38,7 @@
 ## Schritt 4: Inbetriebnahme
 1. Setzen Sie eine Lokomotive mit der Adresse 3 auf die Schienen.
 2. Starten Sie die verbleibenden Services:
+
    2. Persistence-Service:
    
    ``docker compose up -d --build persistence-service``
