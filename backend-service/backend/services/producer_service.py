@@ -11,7 +11,16 @@ logger = logging.getLogger(__name__)
 
 
 class BackendProducer:
+    """
+    Producer für das Backend.
+    Nimmt Steuerungs- unf Funktionsbefehle entgegen und sendet diese an die entsprechenden
+    Topics zur weiteren Verarbeitung.
+    """
+
     def __init__(self, client_id: str):
+        """
+        Initialisiert den Producer.
+        """
         self.producer = Producer({
             "bootstrap.servers": KAFKA_BOOTSTRAP,
             "client.id": client_id,
@@ -23,6 +32,11 @@ class BackendProducer:
 
 
     async def produce_message(self, data: dict):
+        """
+        Analysiert eingehende Nachrichten aus dem Frontend und verteilt diese auf die korrekten Topics.
+
+        :param data:    Das vom WebSocket empfangene JSON-Payload.
+        """
         msg_type = data.get("Type")
         payload =data.get("Payload")
 
@@ -49,6 +63,10 @@ class BackendProducer:
 
 
     async def close(self):
+        """
+        Flusht alle noch im Zwischenspeicher befindlichen Nachrichten an Kafka bevor der Producer beendet wird.
+        :return:
+        """
         logger.info("Flushe Prodcuer...")
         await asyncio.to_thread(self.producer.flush)
 
@@ -57,10 +75,16 @@ global_producer = None
 
 
 def init_producer():
+    """
+    Initialisiert den globalen Procuder (Singleton).
+    """
     global global_producer
     global_producer = BackendProducer(client_id = "backend-service-client")
     logger.info("Globaler Producer initiatlisiert")
 
 
 def get_producer():
+    """
+    Gibt die Singleton-Instanz des Producers zurück.
+    """
     return global_producer

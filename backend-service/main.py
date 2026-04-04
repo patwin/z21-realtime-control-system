@@ -28,6 +28,11 @@ logger.info("Backend-Service gestartet")
 
 @asynccontextmanager
 async def lifespan(FastAPI):
+    """
+    Verwaltet den Lebenszyklus des Backends.
+    Initialisiert geteilte Ressourcen (z.B. Producer) und startet asynchrone Hintergrund-Tasks,
+    bevor der WebServer Anfragen entgegennimmt.
+    """
     logger.info("LIFESPAN: Initialisiere Ressourcen...")
 
     init_producer()
