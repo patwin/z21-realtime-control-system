@@ -11,6 +11,12 @@ logger = logging.getLogger(__name__)
 
 
 def delivery_report(err, msg):
+    """
+    Callback-Funktion die aufgerufen wird, sobald eine Nachricht vom Broker bestätigt oder endgültig abgelehnt wurde.
+
+    :param err: Fehlerobjekt (None, wenn Übertragung erfolgreich war).
+    :param msg: Das Kafka-Nachrichtenobjekt mit Metadaten.
+    """
     if err is not None:
         logger.error(f"Fehler beim Senden der Nachricht an: {msg.topic} [{msg.partition}]: {msg}: {err}")
     else:
@@ -22,7 +28,14 @@ def delivery_report(err, msg):
 
 
 class Z21Producer:
+    """
+    Verpackt dekodierte Z21-Daten als JSON und sendet sie an das entsprechende Topic.
+    """
+
     def __init__(self):
+        """
+        Initialisiert den Producer
+        """
         conf = {
             "bootstrap.servers": KAFKA_BOOTSTRAP,
             "client.id": "z21-gateway",
@@ -35,6 +48,12 @@ class Z21Producer:
 
 
     def send(self, topic: str, data: dict):
+        """
+        Sendet ein Dictionary als JSON an das übergebene Topic.
+
+        :param topic:   Das Ziel-Topic (z.B. z21.telemetry).
+        :param data:    Das zu versendende Dictionary.
+        """
         try:
             key = str(data.get("LocoAddress", "unknown")).encode("utf-8")
             value = json.dumps(data).encode("utf-8")
@@ -59,6 +78,13 @@ class Z21Producer:
 
 
 async def kafka_maintenance_task(kafka_service):
+    """
+    Hintergrund-Task zur regelmäßigen Ausführung von Kafka-Callbacks.
+    Da der Producer nicht asynchron arbeitet, müssen Callbacks explizit via poll() abgeholt werden.
+    Diese Schleife stellt sicher, dass dies regelmäßig passiert, ohne den asynchronen Main-Loop zu blockieren.
+
+    :param kafka_service: Eine Instanz der Z21Producer-Klasse.
+    """
     while True:
         kafka_service.poll()
         await asyncio.sleep(0.1)
