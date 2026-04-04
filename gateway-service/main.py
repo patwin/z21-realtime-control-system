@@ -21,10 +21,20 @@ logger = logging.getLogger()
 logger.info("Gateway-Service gestartet")
 
 async def main():
+    """
+    Einstiegspunkt des Z21-Gateway-Microservices.
+    Initialisiert den Netzwerk-Socket, Producer und Consumer und
+    startet alls asynchronen Hintergrund-Tasks.
+    :return:
+    """
     logger.info(f"Starte Z21-Gateway für {Z21_IP}:{Z21_PORT}")
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.bind(("", LOCAL_UDP_PORT))
+
+    # Der UDP-Socket muss auf non-blocking gesetzt werden.
+    # Ein blockierender I/O-Aufruf würde ansonsten den gesamten
+    # asynchronen Event-Loop einfrieren und das System lahmlegen
     sock.setblocking(False)
     logger.info(f"UDP Socket gebunden an Port {LOCAL_UDP_PORT}")
 
