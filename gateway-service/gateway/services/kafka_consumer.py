@@ -11,27 +11,39 @@ logger = logging.getLogger(__name__)
 
 
 class Z21Consumer:
+    """
+    Asynchroner Consumer, der Steuer- oder Funktionsbefehle aus definierten Topics ausliest und diese über eine
+    übergebene Callback-Funktion an die Z21-Zentrale weiterleitet.
+    """
+
     def __init__(self, topic: str, group_id: str, callback):
         """
-        :param topic: Kafka Topic (z.B. z21.control)
-        :param group_id: Unique Group ID
-        :param callback: Funktion, die aufgerufen wird
-        """
+        Initialisiert den Consumer für ein spezifischen Topic.
 
+        :param topic:       Das zu abonnierende Topic (z.B. z21.commands)
+        :param group_id:    Group ID für das Offset-Tracking
+        :param callback:    Handler-Funktion zur Umwandlung der JSON-Payloads in Z21-Bytepakete
+        """
         self.topic = topic
         self.callback = callback
         self.group_id = group_id
 
-        logger.info(f"Consumer {self} abbonniert {topic} von: {KAFKA_BOOTSTRAP}")
+        logger.info(f"Consumer {self} abonniert {topic} von: {KAFKA_BOOTSTRAP}")
 
 
     async def start_consumer(self, sock: socket.socket):
+        """
+        Startet die asynchrone Schleife zum Empfang neuer Kafka-Nachrichten.
+        Eingehende Nachrichten werden dekodiert und direkt über das Socket gesendet.
+
+        :param sock:    Initialisierter asynchroner UDP-Socket für die Z21-Kommunikation
+        """
         logger.info(f"Starte Consumer {self} für {self.topic}...")
 
         consumer = AIOConsumer({
             "bootstrap.servers": KAFKA_BOOTSTRAP,
             "group.id": self.group_id,
-            "auto.offset.reset": "latest",
+            "auto.offset.reset": "latest",  # Veraltete Befehle werden ignoriert (z.B. nach Neustart), nur aktuelle ausführen
             "fetch.wait.max.ms": 5,
             "fetch.min.bytes": 1,
         })
@@ -66,10 +78,10 @@ class Z21Consumer:
 
 def handle_control_message(data: dict) -> bytes | None:
     """
-    Verarbeitet Nachrichten von z21.controls
+    Übersetzt eingehende Fahrbefehle in ein Z21-Paket (LAN_X_SET_LOCO_DRIVE).
 
-    :param data:
-    :return:
+    :param data:    Dictionary mit den Fahrbefehlen
+    :return:        Das generierte UDP-Bytepaket oder None im Fehlerfall.
     """
 
     try:
@@ -86,10 +98,10 @@ def handle_control_message(data: dict) -> bytes | None:
 
 def handle_function_message(data: dict) -> bytes | None:
     """
-    Verarbeitet Nachrichten von z21.functions
+    Übersetzt eingehende Funktionsbefehle in ein Z21-Paket (LAN_X_SET_LOCO_FUNCTION).
 
-    :param data:
-    :return:
+    :param data:    Dictionary mit den Funktionsparametern
+    :return:        Das generierte UDP-Bytepaket oder None im Fehlerfall.
     """
 
     try:
