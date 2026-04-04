@@ -15,6 +15,12 @@ from gateway.protocol.z21_protocol import lan_railcom_getdata
 logger = logging.getLogger(__name__)
 
 async def start_railcom_polling(sock):
+    """
+    Asynchroner Hintergrund-Task, der kontinuierlich RailCom-Daten für alle im System konfigurierten Lokomotiven
+    von der Z21-Zentrale abfragt.
+
+    :param sock:    Ein initialisierter UDP-Socket für die Kommunikation mit der Z21-Zentrale
+    """
     logger.info(f"RailCom Poller gestartet für Lokomotiven: {LOCO_ADDRESSES}")
 
     while True:
