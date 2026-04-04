@@ -1,6 +1,8 @@
 import struct
 import time
+import logging
 
+logger = logging.getLogger(__name__)
 
 def lan_set_broadcastflags() -> bytes:
     """
@@ -78,7 +80,7 @@ def railcom_datachanged(data:bytes) -> dict | None:
     """
 
     if len(data) < 0x11:
-        print("Antwort zu kurz!")
+        logger.warning("Antwort zu kurz!")
         return None
 
 
@@ -128,12 +130,15 @@ def lan_x_loco_info(data: bytes) -> dict | None:
     """
 
     if len(data) < 8:
+        logger.warning("Antwort zu kurz!")
         return None
 
     db = data[5:]
 
     addr_msb = db[0]
     addr_lsb = db[1]
+
+    # Laut Z21-Spezifikation müssen die oberste 2 Bits von DB0 ignoriert werden (0x3F Maske)
     loco_addr = ((addr_msb & 0x3F) << 8 | addr_lsb)
 
     mode_map = {0: 14, 2: 28, 4: 128}
@@ -141,6 +146,7 @@ def lan_x_loco_info(data: bytes) -> dict | None:
 
     raw_step = db[3] & 0x7F
 
+    # Bei 128 Fahrstufen verschiebt sich die Skala, da Wert 1 für den Emergency Stop reserviert ist
     if mode == 128:
         if raw_step <= 1:
             step = 0
@@ -196,6 +202,7 @@ def lan_x_set_loco_drive(loco_address: int, step: int, direction: str, mode: int
     addr_msb = (loco_address >> 8) & 0xFF
     addr_lsb = (loco_address & 0xFF)
 
+    # Z21 Protokoll erfordert das Setzen der zwei höchsten Bits (0xC0 Maske), wenn die Adresse >=128 ist
     if loco_address >= 128: addr_msb |= 0xC0
 
     r_bit = 0x80 if direction == "forward" else 0x00
@@ -222,6 +229,7 @@ def lan_x_set_loco_drive(loco_address: int, step: int, direction: str, mode: int
     ]
     xor_byte = 0
 
+    # XOR-Prüfsumme über das gesamte Paket berechnen
     for byte in payload_bytes:
         xor_byte ^= byte
 
@@ -249,6 +257,7 @@ def lan_x_set_loco_function(loco_address: int, function_index: int, switch_type:
     addr_msb = (loco_address >> 8) & 0xFF
     addr_lsb = (loco_address & 0xFF)
 
+    # Z21 Protokoll erfordert das Setzen der zwei höchsten Bits (0xC0 Maske), wenn die Adresse >=128 ist
     if loco_address >= 128: addr_msb |= 0xC0
 
     type_map = {"off": 0, "on": 1, "toggle": 2}
@@ -265,6 +274,8 @@ def lan_x_set_loco_function(loco_address: int, function_index: int, switch_type:
     ]
 
     xor_byte = 0
+
+    # XOR-Prüfsumme über das gesamte Paket berechnen
     for byte in payload_bytes:
         xor_byte ^= byte
 
@@ -278,7 +289,7 @@ def lan_x_set_loco_function(loco_address: int, function_index: int, switch_type:
 
 def decode_function_block(byte, start_fn):
     """
-    Hilfsfunktion zum Mapping eines Bytes auf 8 durchnummerierte Funktionen
+    Wandelt in Byte über Bitmaskierung in ein Dictionary von Funktionszuständen um.
     """
     return {
         f"F{start_fn + i}": bool(byte & (1 << i))
@@ -288,10 +299,10 @@ def decode_function_block(byte, start_fn):
 
 def decode_package(data: bytes) -> dict | None:
     """
-    Dekodiert ein Datenpaket basierend auf einem Header-Byte.
+    Analysiert das Header-Byte eines empfangenen Z21-Pakets und delegiert das Decoding an die zuständige Funktion.
 
-    :param data:    Das empfangene Byte-Paket
-    :return:        dict mit dekodierten Paket, unbekanntes Paket oder None bei ungültigen Paket:
+    :param data:    Das rohe UDP-Paket der Z21
+    :return:        Dictionary mit den dekodierten Werten oder None bei einem ungültigen Format
     """
     if len(data) < 4:
         return None
