@@ -17,6 +17,11 @@ logger.info("Persistence-Service gestartet")
 
 
 def main():
+    """
+    Einstiegspunkt des Persistenz-Microservices.
+    Initialisiert den Consumer für Telemetriedaten und startet die Endlosschleife zur Datenverarbeitung.
+    """
+
     consumer = PersistenceConsumer(topic=KAFKA_TELEMETRY_TOPIC, group_id="telemetry_persistence_group")
     consumer.start_consumer()
 

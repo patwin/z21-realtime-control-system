@@ -11,16 +11,31 @@ logger = logging.getLogger(__name__)
 
 
 class PersistenceConsumer():
+    """
+    Ein synchroner Consumer, der Telemetriedaten aus dem Broker ausliest und zur dauerhaften Speicherung an die
+    InfluxDB weiterleitet.
+    """
+
     def __init__(self, topic: str, group_id: str):
+        """
+        Initialisiert die Konfigurationsparameter für den Consumer.
+
+        :param topic:       Das zu abonnierende Topic (z21.telemetry).
+        :param group_id:    Unique Group ID für das Offset-Tracking.
+        """
         self.topic = topic
         self.group_id = group_id
 
 
     def start_consumer(self):
+        """
+        Startet die Endlosschleife des Consumers, stellt die Verbindung zur InfluxDB her und verarbeitet eingehende Nachrichten.
+        """
+
         consumer = Consumer({
             "bootstrap.servers": KAFKA_BOOTSTRAP,
             "group.id": self.group_id,
-            "auto.offset.reset": "earliest",
+            "auto.offset.reset": "earliest",    # Stellt sicher das alle Telemetriedaten einen Topics abgearbeitet werden (z.B. nach Neustart)
         })
 
         influxdb_client = InfluxDBClient()

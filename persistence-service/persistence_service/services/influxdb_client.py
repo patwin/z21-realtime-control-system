@@ -17,17 +17,29 @@ logger = logging.getLogger(__name__)
 
 
 def success_callback(self, data: str):
+    """ Callback für erfolgreich in die Datenbank geschriebene Batches. """
     logger.info(f"Daten erfolgreich gespeichert: {data}")
 
 def error_callback(self, data: str, exception: InfluxDBError):
+    """ Callback für fehlgeschlagene Schreibvorgänge. """
     logger.error(f"InfluxDB ERROR beim Schreiben der Daten: {data}, exception: {exception}")
 
 def retry_callback(self, data: str, exception: InfluxDBError):
+    """ Callback für Schreibvorgänge, die aufgrund temporärer Fehler (z.B. Verbindungsabbruch) wiederholt werden. """
     logger.error(f"InfluxDB RETRY ERROR beim Schreiben der Daten: {data}, exception: {exception}")
 
 
 class InfluxDBClient():
+    """
+    Kapselt den InfluxDB Client. Nimmt dekodierte Telemetriedaten entgegen, wandelt sie in die Point-Struktur um
+    und schreibt sie in InfluxDB.
+    """
+
     def __init__(self):
+        """
+        Initialisiert den InfluxDB Client.
+        """
+
         self.write_options = WriteOptions(
             batch_size=10000,
             flush_interval=1000,
@@ -51,6 +63,11 @@ class InfluxDBClient():
 
 
     def write(self, data: any):
+        """
+        Wandelt die Telemetriedaten in eine Point-Struktur um und schreibt sie in InfluxDB.
+
+        :param data:    Die zu speichernden Telemetriedaten.
+        """
         try:
             point = (Point(TABLE)
                      .time(int(data["Timestamp_Recorded"]))
@@ -68,4 +85,7 @@ class InfluxDBClient():
 
 
     def close(self):
+        """
+        Beendet den Client sauber und stellt sicher, dass alle noch im Puffer befindlichen Batches gespeichert werden.
+        """
         self.client.close()
