@@ -2,6 +2,12 @@ import {Observable, Subject} from 'rxjs';
 
 
 export abstract class WebsocketService<T> {
+  /**
+   * Abstrakte Basisklasse für WebSocket-Verbidnungen.
+   * Kapselt WebSocket-Endpunkt, sorgt für automatische Wiederverbindungsversuche
+   * nach Verbindungsabbrüchen und stellt eingehende Daten als reaktive RxJS-Streams zur Verfügung.
+   */
+
   protected abstract readonly url: string;
   protected abstract readonly packageType: string;
 
@@ -22,7 +28,7 @@ export abstract class WebsocketService<T> {
   }
 
   protected connect(): void {
-    console.log("Verbinde WebSocket für ${this.url}...");
+    console.log(`Verbinde WebSocket für ${this.url}...`);
     this.socket = new WebSocket(this.url);
 
     this.socket.onmessage = (event: MessageEvent) => {

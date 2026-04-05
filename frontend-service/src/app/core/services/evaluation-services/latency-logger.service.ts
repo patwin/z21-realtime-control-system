@@ -11,6 +11,11 @@ import {ControlWebsocketService} from '../websocket-services/control-websocket.s
 })
 
 export class LatencyLoggerService {
+  /**
+   * Service zur Messung und Aufzeichnung der End-to-End-Latenzeiten des Systems.
+   * Bietet eine CSV-Exportfunktion zur Auswertung der Zeiten.
+   */
+
   private wsTelemetry = inject(TelemetryWebsocketService);
   private wsControl = inject(ControlWebsocketService);
 

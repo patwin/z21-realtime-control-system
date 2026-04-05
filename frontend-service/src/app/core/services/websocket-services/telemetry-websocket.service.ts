@@ -9,6 +9,12 @@ import {TelemetryData} from '../../../data/models/loco.model';
   providedIn: 'root',
 })
 export class TelemetryWebsocketService extends WebsocketService<TelemetryData> {
+  /**
+   * Konkrete Implementierung des WebSocketService für die Telemetriedaten.
+   * Baut die Verbindung zum Backend auf und empfängt die kontinuierlichen Telemetriedaten und leitet
+   * daraus zusätzlich den Online-Status der Lok ab.
+   */
+
   protected readonly url = "ws://127.0.0.1:8000/ws/telemetry"
   protected packageType = "LAN_RAILCOM_DATACHANGED";
 
@@ -17,7 +23,8 @@ export class TelemetryWebsocketService extends WebsocketService<TelemetryData> {
     this.connect();
   }
 
-
+  // Ermittelt Daten der Lok eingehen. Wenn 2 Sekunden lang keine neue Daten eingehen, wird der Status
+  // auf Offline gesetzt.
   public isOnline$ = this.getDataSubject$().pipe(
     switchMap(() => merge(of(true), timer(2000).pipe(map(() => false)))),
     startWith(false),

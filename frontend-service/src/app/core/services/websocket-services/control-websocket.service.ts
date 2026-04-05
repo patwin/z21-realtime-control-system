@@ -8,6 +8,12 @@ import { WebSocketMessage } from '../../../data/models/loco.model';
   providedIn: 'root',
 })
 export class ControlWebsocketService extends WebsocketService<LocoInfo> {
+  /**
+   * Konkrete Implementierung des WebSocketService für den bidirektionalen Status- und Steuerungskanal.
+   * Empfängt Statusmeldungen (LAN_X_LOCO_INFO) vom Backend und sendet gleichzeitig aktiv Steuerungs- und
+   * Funktionsbefehle der Benutzeroberfläche ans Backend.
+   */
+
   protected readonly url = "ws://127.0.0.1:8000/ws/control";
   protected packageType = "LAN_X_LOCO_INFO";
 
