@@ -4,8 +4,8 @@ import matplotlib.pyplot as plt
 csv_file = "./testergebnisse/thesis_log_LAN_RAILCOM_DATACHANGED_01.csv"
 df = pd.read_csv(csv_file, sep=";")
 
-df['Timestamp_Recorded_NS'] = pd.to_numeric(df['Timestamp_Recorded_NS'], errors='coerce')
-df['Frontend_Recorded_MS'] = pd.to_numeric(df['Frontend_Recorded_MS'], errors='coerce')
+df["Timestamp_Recorded_NS"] = pd.to_numeric(df["Timestamp_Recorded_NS"], errors="coerce")
+df["Frontend_Recorded_MS"] = pd.to_numeric(df["Frontend_Recorded_MS"], errors="coerce")
 
 df["Timestamp_Recorded_MS"] = df["Timestamp_Recorded_NS"] / 1000000
 
