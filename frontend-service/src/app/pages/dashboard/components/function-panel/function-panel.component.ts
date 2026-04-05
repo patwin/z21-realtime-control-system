@@ -66,6 +66,7 @@ export class FunctionPanelComponent {
     initialValue: false
   });
 
+  // Berechnet den aktuellen Zustand der Lok für den Status-Indikator
   currentStatus = computed<{label: string, severity: "success" | "warn" | "danger"}>(() => {
     if (!this.isOnline()) return {
       label: "OFFLINE",

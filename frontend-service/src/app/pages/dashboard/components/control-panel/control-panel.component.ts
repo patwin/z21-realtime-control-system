@@ -66,6 +66,8 @@ export class ControlPanelComponent {
 
 
   constructor() {
+    // Während der Nutzer den Slider betätigt, werden eingehende Status-Updates der Fahrstufe ignoriert.
+    // Verhindert das Springen des Sliders
     this.wsControl.data$
       .pipe(takeUntilDestroyed())
       .subscribe((data) => {

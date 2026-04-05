@@ -48,11 +48,13 @@ export class TelemetryPanelComponent {
   lastSpeed = computed(() => this.historyState().at(-1)?.Speed ?? 0);
   lastQos = computed(() => this.historyState().at(-1)?.QoS ?? 0);
 
+  // Berechnet das Datenset für Geschwindigkeitsdiagramm
   speedData = computed(() => ({
     labels: this.historyState().map(() => ""),
     datasets: [this.createDataset(this.historyState().map(data => data.Speed))]
   }));
 
+  // Berechnet das Datenset für Quality-of-Serivce-Diagramm
   qosData = computed(() => ({
     labels: this.historyState().map(() => ""),
     datasets: [this.createDataset(this.historyState().map(data => data.QoS))]
