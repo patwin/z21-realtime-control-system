@@ -11,7 +11,7 @@ export class TelemetryHistoryService {
   /**
    * Erstellt und verwaltet einen rollierenden Puffer der eingehenden Telemetriedaten.
    * Wird primär für Live-Graphen benötigt, die nicht nur den aktuellen Wert, sondern
-   * zeitlichen Verlauf zeichnen müssen.   *
+   * zeitlichen Verlauf zeichnen müssen.
    */
 
   private ws = inject(TelemetryWebsocketService);

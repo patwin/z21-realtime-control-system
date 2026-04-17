@@ -75,7 +75,7 @@ export class ControlPanelComponent {
         this.locoState.set(newState);
       });
 
-    // Drosselung für Slider-Bewegung
+    // Drosselung der Senderaten bei Slider-Bewegung
     this.step$.pipe(
       throttleTime(100, undefined, { leading: true, trailing: true }),
       takeUntilDestroyed()

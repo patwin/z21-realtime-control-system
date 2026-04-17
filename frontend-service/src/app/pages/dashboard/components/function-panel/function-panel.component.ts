@@ -51,7 +51,7 @@ export class FunctionPanelComponent {
 
   telemetryState = toSignal(this.wsTelemetry.data$, {
     initialValue: {
-      Type: 'LAN_RAILCOM_DATACHANGED',
+      Type: "LAN_RAILCOM_DATACHANGED",
       LocoAddress: 3,
       ReceiveCounter: 0,
       ErrorCounter: 0,

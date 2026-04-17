@@ -23,7 +23,7 @@ export class TelemetryWebsocketService extends WebsocketService<TelemetryData> {
     this.connect();
   }
 
-  // Ermittelt Daten der Lok eingehen. Wenn 2 Sekunden lang keine neue Daten eingehen, wird der Status
+  // Berechnet Online-Status der Lokomotive. Wenn 2 Sekunden lang keine neue Daten eingehen, wird der Status
   // auf Offline gesetzt.
   public isOnline$ = this.getDataSubject$().pipe(
     switchMap(() => merge(of(true), timer(2000).pipe(map(() => false)))),
