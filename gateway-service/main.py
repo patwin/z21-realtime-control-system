@@ -25,7 +25,6 @@ async def main():
     Einstiegspunkt des Z21-Gateway-Microservices.
     Initialisiert den Netzwerk-Socket, Producer und Consumer und
     startet alls asynchronen Hintergrund-Tasks.
-    :return:
     """
     logger.info(f"Starte Z21-Gateway für {Z21_IP}:{Z21_PORT}")
 

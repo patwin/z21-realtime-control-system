@@ -246,7 +246,7 @@ def lan_x_set_loco_function(loco_address: int, function_index: int, switch_type:
     Erstellt das UDP-Paket für 4.3.1 LAN_X_SET_LOCO_FUNCTION
 
     :param loco_address:    Adresse der Lok (z.B. 3)
-    :param function_index:  0=Licht (F0), 1=F! etc.
+    :param function_index:  0=Licht (F0), 1=F1 etc.
     :param switch_type:     "off", "on", "toggle"
 
     :return: Das fertig formartierte Byte-Paket für die Z21
@@ -289,7 +289,7 @@ def lan_x_set_loco_function(loco_address: int, function_index: int, switch_type:
 
 def decode_function_block(byte, start_fn):
     """
-    Wandelt in Byte über Bitmaskierung in ein Dictionary von Funktionszuständen um.
+    Wandelt ein Byte über Bitmaskierung in ein Dictionary von Funktionszuständen um.
     """
     return {
         f"F{start_fn + i}": bool(byte & (1 << i))
