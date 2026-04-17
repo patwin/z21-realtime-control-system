@@ -65,7 +65,6 @@ class BackendProducer:
     async def close(self):
         """
         Flusht alle noch im Zwischenspeicher befindlichen Nachrichten an Kafka bevor der Producer beendet wird.
-        :return:
         """
         logger.info("Flushe Prodcuer...")
         await asyncio.to_thread(self.producer.flush)

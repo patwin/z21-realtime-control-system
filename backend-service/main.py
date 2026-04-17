@@ -65,10 +65,6 @@ app = FastAPI(lifespan=lifespan)
 
 app.include_router(ws_router)
 
-for route in app.routes:
-    print(f"Pfad {route.path} -> Name: {route.name}")
-    print("-----------------------\n")
-
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
