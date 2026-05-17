@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Falls Sie diese Software in einer wissenschaftlichen Arbeit nutzen, zitieren Sie diese bitte wie folgt:"
+authors:
+  - family-names: "Winter"
+    given-names: "Patrick-Sebastian"
+title: "Bidirektionale Echtzeit-Steuerung in IIoT-Umgebungen"
+subtitle: "Konzeption und Implementierung einer ereignisgesteuerten Microservice-Architektur am Beispiel einer digitalen Modellbahn"
+version: 1.0.0
+date-released: 2026-04-27
+url: "https://github.com/patwin/z21-realtime-control-system"
