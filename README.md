@@ -81,3 +81,8 @@ Skalierbarkeit gewährleistet.
 
 Sobald alle Service erfolgreich gestartet wurden, öffnen Sie das Frontend über http://localhost:4200/. 
 Nun sollte die Lokomotive über die Weboberfläche gesteuert werden können und die Telemetriedaten angezeigt sowie in InfluxDB gespeichert werden.
+
+## Lizenz und Zitation
+Der Quellcode steht unter der **MIT-Lizenz** zur Verfügung (siehe `LICENSE`-Datei).
+
+Falls Sie dieses Projekt als Grundlage für weitere akademische Arbeiten nutzen wollen, verwenden Sie bitte die bereitgestellte `CITATION.cff` zur korrekten Quellenangabe.
